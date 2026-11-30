@@ -1,0 +1,36 @@
+from pgvector.django import VectorField
+
+
+
+class ResumeChunk(models.Model):
+
+    class ChunkType(models.TextChoices):
+        SUMMARY = "SUMMARY", "Summary"
+        SKILLS = "SKILLS", "Skills"
+        EXPERIENCE = "EXPERIENCE", "Experience"
+        PROJECTS = "PROJECTS", "Projects"
+        EDUCATION = "EDUCATION", "Education"
+        OTHER = "OTHER", "Other"
+
+    resume = models.ForeignKey(
+        Resume,
+        on_delete=models.CASCADE,
+        related_name="chunks"
+    )
+
+    content = models.TextField()
+
+    chunk_type = models.CharField(
+        max_length=20,
+        choices=ChunkType.choices,
+        default=ChunkType.OTHER
+    )
+
+    embedding = VectorField(dimensions=384)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Chunk {self.id} - Resume {self.resume_id}"
+
+
