@@ -1,3 +1,5 @@
+from django.db import models
+
 
 class ScreeningResult(models.Model):
 

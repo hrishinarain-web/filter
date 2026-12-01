@@ -1,6 +1,18 @@
 from pgvector.django import VectorField
 from django.db import models
 
+class Resume(models.Model):
+    candidate = models.ForeignKey(
+        "candidates.Candidate",
+        on_delete=models.CASCADE,
+        related_name="resumes"
+    )
+    file = models.FileField(upload_to="resumes/")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Resume {self.id} - Candidate {self.candidate_id}"
+
 
 class ResumeChunk(models.Model):
 
