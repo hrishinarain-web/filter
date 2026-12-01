@@ -25,7 +25,7 @@ class ResumeChunk(models.Model):
         OTHER = "OTHER", "Other"
 
     resume = models.ForeignKey(
-        Resume,
+        "resumes.Resume",
         on_delete=models.CASCADE,
         related_name="chunks"
     )
