@@ -3,4 +3,5 @@ djangorestframework
 psycopg[binary]
 pgvector
 python-dotenv
+docling
 
