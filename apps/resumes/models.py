@@ -15,6 +15,7 @@ class Resume(models.Model):
 
 
 class ResumeChunk(models.Model):
+    
 
     class ChunkType(models.TextChoices):
         SUMMARY = "SUMMARY", "Summary"
@@ -41,6 +42,8 @@ class ResumeChunk(models.Model):
     embedding = VectorField(dimensions=384)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    metadata = models.JSONField(default=dict, blank=True)
 
     def __str__(self):
         return f"Chunk {self.id} - Resume {self.resume_id}"
