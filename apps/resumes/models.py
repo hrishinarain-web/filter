@@ -31,7 +31,19 @@ class ResumeChunk(models.Model):
         related_name="chunks"
     )
 
+
+    class Meta:
+        ordering = ["chunk_index"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["resume", "chunk_index"],
+                name="unique_resume_chunk_index"
+            )
+        ]
+
     content = models.TextField()
+
+    chunk_index = models.PositiveIntegerField()
 
     chunk_type = models.CharField(
         max_length=20,

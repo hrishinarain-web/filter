@@ -5,3 +5,4 @@ pgvector
 python-dotenv
 docling
 sentence-transformers
+pymupdf
