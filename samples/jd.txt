@@ -1,0 +1,40 @@
+# Job Description: Backend Software Engineer
+
+## Role Overview
+We are looking for a Backend Software Engineer to design, develop, and maintain scalable, reliable, and high-performance backend systems. The ideal candidate should have strong programming fundamentals and experience building RESTful APIs, working with databases, and developing distributed applications.
+
+## Experience
+- 1–3 years of experience in backend software development.
+- Strong understanding of Data Structures and Algorithms.
+- Experience designing and developing scalable backend applications.
+
+## Required Technical Skills
+- Strong proficiency in Python or Java.
+- Experience with Django, Spring Boot, or similar backend frameworks.
+- Good understanding of REST APIs and microservices architecture.
+- Strong knowledge of PostgreSQL or MySQL.
+- Experience with Redis, caching mechanisms, and database optimization.
+- Understanding of multithreading, concurrency, and asynchronous processing.
+- Familiarity with Git, Docker, and Linux.
+
+## Responsibilities
+- Design, develop, and maintain backend services and REST APIs.
+- Build scalable and reliable distributed systems.
+- Optimize database queries and improve application performance.
+- Implement caching strategies using Redis.
+- Identify and resolve performance bottlenecks.
+- Write clean, maintainable, and testable code.
+- Collaborate with frontend engineers and product teams.
+- Debug production issues and improve system reliability.
+
+## Preferred Qualifications
+- Experience working with Kafka or other message queues.
+- Understanding of cloud platforms such as AWS or GCP.
+- Familiarity with CI/CD pipelines.
+- Knowledge of system design and database indexing.
+- Experience working with high-throughput applications.
+
+## Soft Skills
+- Strong problem-solving abilities.
+- Good communication and collaboration skills.
+- Ability to work independently and take ownership of tasks.
