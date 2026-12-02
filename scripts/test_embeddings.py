@@ -80,10 +80,17 @@ def main():
     # Generate chunks
     chunks = list(chunker.chunk(dl_doc=doc))
 
+    # texts = [
+    #     chunk["content"]
+    #     for chunk in chunks
+    # ]
+
+    # Convert DocChunk objects into contextualized text
     texts = [
-        chunk["content"]
+        chunker.contextualize(chunk)
         for chunk in chunks
     ]
+
 
     embmodel = SentenceTransformer(
             "sentence-transformers/all-MiniLM-L6-v2"
@@ -114,17 +121,33 @@ def main():
     #     # Text enriched with heading context
     #     print("Embedding text:", chunker.contextualize(chunk))
 
-    # 4. Inspect embeddings
-    for chunk, embedding in zip(chunks, lembeddings):
+    # # 4. Inspect embeddings
+    # for chunk, embedding in zip(chunks, lembeddings):
+
+    #     print("\n" + "=" * 60)
+
+    #     print("CHUNK:", chunk["index"])
+    #     print("HEADINGS:", chunk["headings"])
+    #     print("CONTENT:", chunk["content"])
+
+    #     print("\nEmbedding dimensions:", len(embedding))
+    #     print("First 10 values:", embedding[:10])
+
+    # Inspect chunks and their embeddings
+    for i, (chunk, embedding) in enumerate(zip(chunks, lembeddings)):
 
         print("\n" + "=" * 60)
 
-        print("CHUNK:", chunk["index"])
-        print("HEADINGS:", chunk["headings"])
-        print("CONTENT:", chunk["content"])
+        print("CHUNK:", i + 1)
+        print("HEADINGS:", chunk.meta.headings)
+        print("RAW CONTENT:", chunk.text)
+
+        print("\nCONTEXTUALIZED CONTENT:", texts[i])
 
         print("\nEmbedding dimensions:", len(embedding))
         print("First 10 values:", embedding[:10])
+
+
 
 
 if __name__ == "__main__":
