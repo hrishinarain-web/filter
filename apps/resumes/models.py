@@ -1,6 +1,8 @@
 from pgvector.django import VectorField
 from django.db import models
 from django.contrib.postgres.search import SearchVectorField
+from django.contrib.postgres.indexes import GinIndex
+
 
 
 class Resume(models.Model):
@@ -40,6 +42,13 @@ class ResumeChunk(models.Model):
             models.UniqueConstraint(
                 fields=["resume", "chunk_index"],
                 name="unique_resume_chunk_index"
+            )
+        ]
+
+        indexes = [
+            GinIndex(
+                fields=["search_vector"],
+                name="resume_chunk_search_gin"
             )
         ]
 
