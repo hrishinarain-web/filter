@@ -1,5 +1,7 @@
 from pgvector.django import VectorField
 from django.db import models
+from django.contrib.postgres.search import SearchVectorField
+
 
 class Resume(models.Model):
     candidate = models.ForeignKey(
@@ -44,6 +46,12 @@ class ResumeChunk(models.Model):
     content = models.TextField()
 
     chunk_index = models.PositiveIntegerField()
+
+
+    search_vector = SearchVectorField(
+        null=True,
+        blank=True
+    )
 
     chunk_type = models.CharField(
         max_length=20,
