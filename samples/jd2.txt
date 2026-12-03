@@ -1,0 +1,42 @@
+# Job Description: Frontend Software Engineer
+
+## Role Overview
+We are looking for a Frontend Software Engineer to build responsive, scalable, and user-friendly web applications. The ideal candidate should have strong knowledge of JavaScript, modern frontend frameworks, and web development fundamentals.
+
+## Required Skills
+
+- Strong proficiency in JavaScript (ES6+) and TypeScript.
+- Hands-on experience with React.js and its ecosystem.
+- Good understanding of HTML5, CSS3, and responsive web design.
+- Experience with React Hooks, Context API, and state management.
+- Understanding of REST APIs and integration with backend services.
+- Knowledge of browser rendering, DOM manipulation, and event handling.
+- Familiarity with Git, npm, and modern frontend build tools.
+- Understanding of web performance optimization and debugging.
+
+## Responsibilities
+
+- Develop and maintain responsive web applications using React.
+- Build reusable and maintainable UI components.
+- Integrate frontend applications with REST APIs.
+- Optimize application performance, loading speed, and rendering.
+- Collaborate with backend developers, designers, and product teams.
+- Write clean, reusable, and testable frontend code.
+- Identify and fix UI bugs and cross-browser compatibility issues.
+- Ensure applications work effectively across desktop and mobile devices.
+
+## Preferred Qualifications
+
+- Experience with Next.js or other React-based frameworks.
+- Familiarity with Redux, Zustand, or other state management libraries.
+- Knowledge of frontend testing tools such as Jest and React Testing Library.
+- Understanding of SEO, accessibility, and web security fundamentals.
+- Experience with Docker and CI/CD workflows.
+- Familiarity with AWS, Vercel, or other deployment platforms.
+
+## Desired Candidate Profile
+
+- Strong problem-solving and debugging skills.
+- Good understanding of data structures and algorithms.
+- Ability to work independently and collaborate within a team.
+- Interest in building high-quality user interfaces and improving user experience.

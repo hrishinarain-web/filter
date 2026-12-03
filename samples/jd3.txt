@@ -1,0 +1,40 @@
+# Job Description: Data Analyst
+
+**Company:** FinTech Solutions Pvt. Ltd.  
+**Role:** Data Analyst  
+**Experience:** 0–2 Years  
+**Employment Type:** Full-time  
+**Location:** Bengaluru, India
+
+## About the Role
+We are looking for a detail-oriented Data Analyst to help transform raw business data into meaningful insights. The ideal candidate should have strong analytical skills, experience working with databases, and the ability to communicate data-driven recommendations to stakeholders.
+
+## Responsibilities
+- Collect, clean, process, and analyze large datasets from multiple sources.
+- Write complex SQL queries to extract and manipulate data.
+- Develop dashboards and reports using Power BI or Tableau.
+- Perform exploratory data analysis to identify trends, patterns, and anomalies.
+- Collaborate with business teams to understand analytical requirements.
+- Track key performance indicators (KPIs) and prepare periodic performance reports.
+- Use Python libraries such as Pandas and NumPy for data manipulation and analysis.
+- Present actionable insights and recommendations to management.
+
+## Required Skills
+- Strong proficiency in SQL, including joins, subqueries, CTEs, and window functions.
+- Working knowledge of Python, especially Pandas and NumPy.
+- Experience with data visualization tools such as Power BI or Tableau.
+- Understanding of statistics, probability, and hypothesis testing.
+- Familiarity with Excel, including Pivot Tables, VLOOKUP, and advanced formulas.
+- Knowledge of data cleaning, preprocessing, and exploratory data analysis.
+- Strong problem-solving and communication skills.
+
+## Preferred Qualifications
+- Bachelor's degree in Computer Science, Statistics, Mathematics, Economics, or a related field.
+- Knowledge of ETL pipelines and data warehousing concepts.
+- Familiarity with cloud platforms such as AWS or Google Cloud.
+- Experience with machine learning fundamentals is a plus.
+
+## What We Offer
+- Opportunity to work on real-world business datasets.
+- Exposure to modern analytics tools and technologies.
+- Collaborative and growth-oriented work environment.
