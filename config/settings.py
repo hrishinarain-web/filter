@@ -1,6 +1,9 @@
 import os
 
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = True
@@ -13,6 +16,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
 
+
+GOOGLE_TOKEN_ENCRYPTION_KEY = os.getenv(
+    "GOOGLE_TOKEN_ENCRYPTION_KEY"
+)
 
 DATABASES = {
     "default": {

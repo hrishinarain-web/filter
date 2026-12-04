@@ -5,17 +5,58 @@ from django.contrib.postgres.indexes import GinIndex
 
 
 
+# class Resume(models.Model):
+#     candidate = models.ForeignKey(
+#         "candidates.Candidate",
+#         on_delete=models.CASCADE,
+#         related_name="resumes"
+#     )
+#     file = models.FileField(upload_to="resumes/")
+#     created_at = models.DateTimeField(auto_now_add=True)
+
+#     def __str__(self):
+#         return f"Resume {self.id} - Candidate {self.candidate_id}"
+
+
+
+
+
 class Resume(models.Model):
     candidate = models.ForeignKey(
         "candidates.Candidate",
         on_delete=models.CASCADE,
         related_name="resumes"
     )
+
     file = models.FileField(upload_to="resumes/")
+
+    # Google Drive source tracking
+    google_drive_file_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+
+    source_response_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["google_drive_file_id"],
+                condition=models.Q(google_drive_file_id__isnull=False),
+                name="unique_google_drive_resume_file"
+            )
+        ]
 
     def __str__(self):
         return f"Resume {self.id} - Candidate {self.candidate_id}"
+
 
 
 class ResumeChunk(models.Model):
