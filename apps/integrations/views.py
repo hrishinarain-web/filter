@@ -1,0 +1,138 @@
+
+import logging
+import secrets
+
+from django.utils.crypto import constant_time_compare
+
+from rest_framework import status
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+)
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from .models import GoogleIntegration
+from .services.oauth_service import (
+    build_google_authorization_url,
+    exchange_authorization_code,
+)
+from .services.token_encryption import encrypt_token
+
+
+logger = logging.getLogger(__name__)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def google_connect(request):
+    """
+    Start Google OAuth for the authenticated user.
+    """
+
+    authorization_url, state = build_google_authorization_url()
+
+    # Bind OAuth state to the authenticated user's session.
+    request.session["google_oauth_state"] = state
+    request.session.modified = True
+
+    return Response({
+        "authorization_url": authorization_url
+    })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def google_callback(request):
+    """
+    Handle Google's OAuth callback.
+    """
+
+    error = request.query_params.get("error")
+
+    if error:
+        request.session.pop("google_oauth_state", None)
+
+        return Response(
+            {"error": "Google authorization was denied."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    code = request.query_params.get("code")
+    received_state = request.query_params.get("state")
+    expected_state = request.session.get("google_oauth_state")
+
+    if not code or not received_state or not expected_state:
+        return Response(
+            {"error": "Missing OAuth code or state."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not constant_time_compare(received_state, expected_state):
+        return Response(
+            {"error": "Invalid OAuth state."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # OAuth state is single-use.
+    request.session.pop("google_oauth_state", None)
+
+    try:
+        result = exchange_authorization_code(
+            code=code,
+            state=received_state,
+        )
+
+        credentials = result["credentials"]
+
+        existing_integration = GoogleIntegration.objects.filter(
+            user=request.user,
+            google_account_id=result["google_account_id"],
+        ).first()
+
+        refresh_token = credentials.refresh_token
+
+        if refresh_token:
+            encrypted_refresh_token = encrypt_token(refresh_token)
+
+        elif existing_integration:
+            encrypted_refresh_token = (
+                existing_integration.refresh_token_encrypted
+            )
+
+        else:
+            return Response(
+                {
+                    "error": (
+                        "Google did not provide a refresh token. "
+                        "Please reconnect and grant offline access."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        integration, created = GoogleIntegration.objects.update_or_create(
+            user=request.user,
+            google_account_id=result["google_account_id"],
+            defaults={
+                "google_email": result["google_email"],
+                "refresh_token_encrypted": encrypted_refresh_token,
+                "scopes": result["scopes"],
+                "is_active": True,
+            },
+        )
+
+        return Response({
+            "message": "Google account connected successfully.",
+            "google_email": integration.google_email,
+            "integration_id": str(integration.id),
+            "created": created,
+        })
+
+    except Exception:
+        logger.exception("Google OAuth callback failed.")
+
+        return Response(
+            {"error": "Unable to complete Google authorization."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )

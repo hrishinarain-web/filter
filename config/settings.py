@@ -15,7 +15,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
-
+ROOT_URLCONF = "config.urls"
 
 GOOGLE_TOKEN_ENCRYPTION_KEY = os.getenv(
     "GOOGLE_TOKEN_ENCRYPTION_KEY"

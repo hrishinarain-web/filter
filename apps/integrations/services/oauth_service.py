@@ -64,11 +64,11 @@ def exchange_authorization_code(code, state):
 
     credentials = flow.credentials
 
-    if not credentials.refresh_token:
-        raise ValueError(
-            "Google did not provide a refresh token. "
-            "Please reconnect your Google account."
-        )
+    # if not credentials.refresh_token:
+    #     raise ValueError(
+    #         "Google did not provide a refresh token. "
+    #         "Please reconnect your Google account."
+    #     )
 
     # Retrieve the Google account identity.
     oauth_service = build(
