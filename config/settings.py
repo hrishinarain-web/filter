@@ -32,9 +32,15 @@ GOOGLE_REDIRECT_URI = os.getenv(
 )
 
 
+# GOOGLE_SCOPES = [
+#     "openid",
+#     "email",
+#     "https://www.googleapis.com/auth/drive.readonly",
+# ]
+
 GOOGLE_SCOPES = [
     "openid",
-    "email",
+    "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/drive.readonly",
 ]
 

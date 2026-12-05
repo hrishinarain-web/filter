@@ -30,10 +30,20 @@ def google_connect(request):
     Start Google OAuth for the authenticated user.
     """
 
-    authorization_url, state = build_google_authorization_url()
+    # authorization_url, state = build_google_authorization_url()
 
-    # Bind OAuth state to the authenticated user's session.
+    # # Bind OAuth state to the authenticated user's session.
+    # request.session["google_oauth_state"] = state
+    # request.session.modified = True
+
+
+    authorization_url, state, code_verifier = (
+        build_google_authorization_url()
+    )
+
     request.session["google_oauth_state"] = state
+    request.session["google_code_verifier"] = code_verifier
+
     request.session.modified = True
 
     return Response({
@@ -61,6 +71,7 @@ def google_callback(request):
     code = request.query_params.get("code")
     received_state = request.query_params.get("state")
     expected_state = request.session.get("google_oauth_state")
+    code_verifier = request.session.get("google_code_verifier")
 
     if not code or not received_state or not expected_state:
         return Response(
@@ -76,11 +87,13 @@ def google_callback(request):
 
     # OAuth state is single-use.
     request.session.pop("google_oauth_state", None)
+    request.session.pop("google_code_verifier", None)
 
     try:
         result = exchange_authorization_code(
             code=code,
             state=received_state,
+            code_verifier=code_verifier
         )
 
         credentials = result["credentials"]
