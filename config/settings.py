@@ -11,7 +11,7 @@ DEBUG = True
 STATIC_URL = "static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
-
+SECRET_KEY = os.getenv("SECRET_KEY", "")
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 
