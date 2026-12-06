@@ -67,6 +67,11 @@ class FormSource(models.Model):
         related_name="forms"
     )
 
+    field_mapping = models.JSONField(
+        default=dict,
+        blank=True
+    )
+
     google_form_id = models.CharField(max_length=255)
 
     title = models.CharField(max_length=255)
