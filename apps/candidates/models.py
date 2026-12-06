@@ -53,4 +53,4 @@ class Candidate(models.Model):
         ]
 
     def __str__(self):
-        return self.name
+        return self.name or f"Candidate {self.pk}"
