@@ -5,9 +5,18 @@ from apps.integrations.models import FormSource
 
 class Candidate(models.Model):
 
-    name = models.CharField(max_length=255)
 
-    email = models.EmailField()
+
+    name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    email = models.EmailField(
+        blank=True,
+        null=True
+    )
 
     phone = models.CharField(
         max_length=20,
