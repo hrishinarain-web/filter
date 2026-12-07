@@ -12,7 +12,9 @@ from rest_framework.decorators import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import GoogleIntegration
+from .models import GoogleIntegration, FormSource
+from .services.forms_service import fetch_form_metadata
+import re
 from .services.oauth_service import (
     build_google_authorization_url,
     exchange_authorization_code,
@@ -147,5 +149,98 @@ def google_callback(request):
 
         return Response(
             {"error": "Unable to complete Google authorization."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def register_google_form(request):
+    """
+    Register a Google Form for resume ingestion.
+    """
+
+    google_form_url = request.data.get("google_form_url", "").strip()
+
+    if not google_form_url:
+        return Response(
+            {"error": "Google Form URL is required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # Extract the form ID from the Google Forms URL.
+    match = re.match(
+        r"^https://docs\.google\.com/forms/d/([^/]+)/(?:edit|viewform)",
+        google_form_url,
+    )
+
+    if not match:
+        return Response(
+            {"error": "Invalid Google Forms URL."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    google_form_id = match.group(1)
+
+    # Find the authenticated user's active Google integration.
+    integration = GoogleIntegration.objects.filter(
+        user=request.user,
+        is_active=True,
+    ).first()
+
+    if not integration:
+        return Response(
+            {"error": "Please connect your Google account first."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        # Check whether this form is already registered.
+        existing_form = FormSource.objects.filter(
+            integration=integration,
+            google_form_id=google_form_id,
+        ).first()
+
+        if existing_form:
+            return Response(
+                {
+                    "message": "Form is already registered.",
+                    "form_id": str(existing_form.id),
+                    "title": existing_form.title,
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        # Fetch and validate metadata using Google Drive.
+        metadata = fetch_form_metadata(
+            integration,
+            google_form_id,
+        )
+
+        # Create the FormSource record.
+        form_source = FormSource.objects.create(
+            integration=integration,
+            google_form_id=metadata["google_form_id"],
+            title=metadata["title"],
+        )
+
+        return Response(
+            {
+                "message": "Google Form registered successfully.",
+                "form_id": str(form_source.id),
+                "google_form_id": form_source.google_form_id,
+                "title": form_source.title,
+                "sync_status": form_source.sync_status,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    except Exception:
+        logger.exception("Google Form registration failed.")
+
+        return Response(
+            {"error": "Unable to register Google Form. Check access and permissions."},
             status=status.HTTP_400_BAD_REQUEST,
         )
