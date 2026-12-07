@@ -44,6 +44,7 @@ GOOGLE_SCOPES = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/drive.readonly",
+    "https://www.googleapis.com/auth/forms.responses.readonly",
 ]
 
 DATABASES = {
