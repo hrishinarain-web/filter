@@ -7,6 +7,12 @@ from django.db import models
 
 class Job(models.Model):
 
+    form_source = models.ForeignKey(
+        "integrations.FormSource",
+        on_delete=models.PROTECT,
+        related_name="jobs"
+    )
+
     title = models.CharField(max_length=255)
 
     description = models.TextField()

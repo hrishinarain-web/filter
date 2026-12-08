@@ -9,4 +9,5 @@ urlpatterns = [
         include("apps.integrations.urls"),
     ),
     path("api/", include("apps.candidates.urls")),
+    path("api/", include("apps.jobs.urls")),
 ]
