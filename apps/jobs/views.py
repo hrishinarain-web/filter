@@ -7,17 +7,21 @@ from rest_framework.response import Response
 from apps.jobs.models import Job
 from apps.integrations.models import FormSource
 
+from apps.candidates.models import Candidate
+from apps.resumes.utils import search_candidates
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_job(request):
     title = request.data.get("title", "").strip()
-    description = request.data.get("description", "").strip()
+    description = request.data.get("job_description", "").strip()
     form_id = request.data.get("form_id")
 
     if not title or not description or not form_id:
         return Response(
-            {"error": "title, description and form_id are required."},
+            {
+                "error": "title, job_description and form_id are required."
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -33,6 +37,7 @@ def create_job(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
+    # Create the job only once.
     job = Job.objects.create(
         title=title,
         description=description,
@@ -42,12 +47,50 @@ def create_job(request):
         minimum_experience=request.data.get("minimum_experience", 0),
     )
 
+    # Search candidates belonging only to this Google Form.
+    ranked_candidates = search_candidates(
+        description,
+        limit=100,
+        form_source_id=form_source.id,
+    )
+
+    candidate_ids = [
+        candidate_id for candidate_id, score in ranked_candidates
+    ]
+
+    candidates = Candidate.objects.filter(
+        id__in=candidate_ids,
+        form_source_id=form_source.id,
+    )
+
+    candidates_map = {
+        candidate.id: candidate for candidate in candidates
+    }
+
+    results = []
+
+    for candidate_id, score in ranked_candidates:
+        candidate = candidates_map.get(candidate_id)
+
+        if candidate is None:
+            continue
+
+        results.append({
+            "candidate_id": candidate.id,
+            "name": candidate.name,
+            "email": candidate.email,
+            "phone": candidate.phone,
+            "relevance_score": round(float(score), 6),
+        })
+
     return Response(
         {
-            "message": "Job created successfully.",
+            "message": "Job created and candidates ranked successfully.",
             "job_id": job.id,
             "title": job.title,
             "form_id": str(form_source.id),
+            "total_candidates": len(results),
+            "candidates": results,
         },
         status=status.HTTP_201_CREATED,
     )
