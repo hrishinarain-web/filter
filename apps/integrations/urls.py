@@ -13,4 +13,9 @@ urlpatterns = [
         views.google_callback,
         name="google-callback",
     ),
+    path(
+        "google/forms/register/",
+        views.register_google_form,
+        name="google-form-register",
+    ),
 ]
