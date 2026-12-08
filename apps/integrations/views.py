@@ -308,3 +308,31 @@ def sync_google_form(request, form_id):
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_google_forms(request):
+    """
+    Return all Google Forms registered by the authenticated user.
+    """
+
+    forms = FormSource.objects.filter(
+        integration__user=request.user
+    ).select_related("integration").order_by("-created_at")
+
+    data = []
+
+    for form in forms:
+        data.append({
+            "form_id": str(form.id),
+            "title": form.title,
+            "is_active": form.is_active,
+            "sync_status": form.sync_status,
+            "last_synced_at": form.last_synced_at,
+            "created_at": form.created_at,
+        })
+
+    return Response({
+        "total_forms": len(data),
+        "forms": data,
+    })

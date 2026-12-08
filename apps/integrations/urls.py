@@ -23,6 +23,11 @@ urlpatterns = [
         views.sync_google_form,
         name="google-form-sync",
     ),
+    path(
+        "google/forms/",
+        views.list_google_forms,
+        name="google-forms-list",
+    ),
 
 
 ]
