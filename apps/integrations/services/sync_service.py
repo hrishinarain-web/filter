@@ -15,9 +15,18 @@ from .drive_service import download_drive_file
 
 def sync_form_responses(form_source):
     """
-    Fetch Google Form responses, download uploaded resumes,
+    Fetch Google Form responses, download uploaded PDF resumes,
     create candidate/resume records, and process the resumes.
+
+    Candidate identity:
+        (form_source, source_response_id)
+
+    Resume identity:
+        google_drive_file_id
     """
+
+    if not form_source.is_active:
+        raise ValueError("This Google Form integration is inactive.")
 
     form_source.sync_status = form_source.SyncStatus.SYNCING
     form_source.last_sync_error = None
@@ -43,16 +52,13 @@ def sync_form_responses(form_source):
 
             uploaded_files = extract_uploaded_files(response)
 
-            # Only process PDF resumes for now.
+            # MVP supports PDF resumes only.
             pdf_files = [
-                item for item in uploaded_files
+                item
+                for item in uploaded_files
                 if (
-                    (item.get("mime_type") == "application/pdf")
-                    or (
-                        item.get("file_name", "")
-                        .lower()
-                        .endswith(".pdf")
-                    )
+                    item.get("mime_type") == "application/pdf"
+                    or (item.get("file_name") or "").lower().endswith(".pdf")
                 )
             ]
 
@@ -68,21 +74,40 @@ def sync_form_responses(form_source):
                 stats["candidates_created"] += 1
 
             for uploaded_file in pdf_files:
-                file_id = uploaded_file["file_id"]
+                file_id = uploaded_file.get("file_id")
 
+                if not file_id:
+                    continue
+
+                # Drive file IDs are globally unique in our Resume model.
                 resume = Resume.objects.filter(
                     google_drive_file_id=file_id
                 ).first()
 
-                if resume and resume.chunks.exists():
-                    stats["resumes_skipped"] += 1
-                    continue
+                if resume:
+                    # Never silently associate an existing resume
+                    # with a different candidate.
+                    if resume.candidate_id != candidate.id:
+                        raise ValueError(
+                            f"Google Drive file {file_id} is already "
+                            "associated with a different candidate."
+                        )
 
-                if not resume:
+                    # Already ingested and processed.
+                    if resume.chunks.exists():
+                        stats["resumes_skipped"] += 1
+                        continue
+
+                else:
                     file_bytes = download_drive_file(
                         form_source.integration,
                         file_id,
                     )
+
+                    if not file_bytes:
+                        raise ValueError(
+                            f"Downloaded resume file is empty: {file_id}"
+                        )
 
                     filename = Path(
                         uploaded_file.get("file_name") or f"{file_id}.pdf"
@@ -100,8 +125,8 @@ def sync_form_responses(form_source):
                         save=True,
                     )
 
-                # Also retries processing if a previous attempt
-                # saved the file but failed to generate chunks.
+                # If a previous attempt saved the PDF but failed during
+                # processing, this retries processing the existing file.
                 process_resume(resume)
 
                 stats["resumes_processed"] += 1

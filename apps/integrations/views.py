@@ -12,6 +12,8 @@ from rest_framework.decorators import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+
+from .services.sync_service import sync_form_responses
 from .models import GoogleIntegration, FormSource
 from .services.forms_service import fetch_form_metadata
 import re
@@ -243,4 +245,66 @@ def register_google_form(request):
         return Response(
             {"error": "Unable to register Google Form. Check access and permissions."},
             status=status.HTTP_400_BAD_REQUEST,
+        )
+
+
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def sync_google_form(request, form_id):
+    """
+    Trigger resume synchronization for a registered Google Form.
+    """
+
+    # Only allow the owner of the Google integration to sync this form.
+    form_source = FormSource.objects.filter(
+        id=form_id,
+        integration__user=request.user,
+    ).select_related("integration").first()
+
+    if not form_source:
+        return Response(
+            {"error": "Google Form not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if not form_source.is_active:
+        return Response(
+            {"error": "This Google Form is inactive."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if form_source.sync_status == FormSource.SyncStatus.SYNCING:
+        return Response(
+            {"error": "This Google Form is already syncing."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    try:
+        stats = sync_form_responses(form_source)
+
+        return Response(
+            {
+                "message": "Google Form synchronization completed.",
+                "form_id": str(form_source.id),
+                "sync_status": form_source.sync_status,
+                "stats": stats,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception:
+        logger.exception(
+            "Google Form synchronization failed. Form ID: %s",
+            form_id,
+        )
+
+        return Response(
+            {
+                "error": "Google Form synchronization failed.",
+                "sync_status": FormSource.SyncStatus.FAILED,
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )

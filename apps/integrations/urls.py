@@ -18,4 +18,11 @@ urlpatterns = [
         views.register_google_form,
         name="google-form-register",
     ),
+    path(
+        "google/forms/<uuid:form_id>/sync/",
+        views.sync_google_form,
+        name="google-form-sync",
+    ),
+
+
 ]
