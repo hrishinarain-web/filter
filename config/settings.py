@@ -94,6 +94,7 @@ INSTALLED_APPS = [
     'apps.integrations.apps.IntegrationsConfig',
 
     "django.contrib.postgres",
+    'apps.accounts.apps.AccountsConfig',
 ]
 
 

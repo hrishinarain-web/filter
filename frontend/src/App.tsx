@@ -311,6 +311,101 @@ function App() {
             ))}
           </div>
         )}
+
+        {/* Job Description and Candidate Ranking */}
+        <section className="job-section">
+          <h2>Find Matching Candidates</h2>
+
+          <form onSubmit={rankCandidates}>
+            <div>
+              <label>Select Google Form</label>
+              <select
+                value={selectedFormId}
+                onChange={(e) => setSelectedFormId(e.target.value)}
+                required
+              >
+                <option value="">Choose a Google Form</option>
+                {forms
+                  .filter((form) => form.is_active)
+                  .map((form) => (
+                    <option
+                      key={form.form_id}
+                      value={form.form_id}
+                    >
+                      {form.title}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div>
+              <label>Job Title</label>
+              <input
+                type="text"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                placeholder="e.g. Backend Engineer"
+                required
+              />
+            </div>
+
+            <div>
+              <label>Job Description</label>
+              <textarea
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                placeholder="Enter the job description and required skills..."
+                rows={7}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={rankingLoading || !selectedFormId}
+            >
+              {rankingLoading
+                ? "Finding Candidates..."
+                : "Find Top 100 Candidates"}
+            </button>
+          </form>
+
+          {jobMessage && <p>{jobMessage}</p>}
+          {rankingError && (
+            <p className="error">{rankingError}</p>
+          )}
+
+          {candidates.length > 0 && (
+            <div className="candidate-results">
+              <h2>Ranked Candidates</h2>
+
+              {candidates.map((candidate, index) => (
+                <div
+                  className="candidate-card"
+                  key={candidate.candidate_id}
+                >
+                  <h3>
+                    #{index + 1}{" "}
+                    {candidate.name || "Unnamed Candidate"}
+                  </h3>
+
+                  <p>
+                    Candidate ID: {candidate.candidate_id}
+                  </p>
+
+                  <p>Email: {candidate.email || "Not available"}</p>
+                  <p>Phone: {candidate.phone || "Not available"}</p>
+
+                  <p>
+                    Relevance Score:{" "}
+                    {candidate.relevance_score.toFixed(4)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
       </main>
     </div>
   );
