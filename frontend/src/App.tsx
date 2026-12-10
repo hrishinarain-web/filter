@@ -23,8 +23,13 @@ function App() {
   const [pickerLoading, setPickerLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [syncingForms, setSyncingForms] = useState<Set<string>>(new Set());
-  const [syncMessages, setSyncMessages] = useState<Record<string, string>>({});
+
+  const [syncingForms, setSyncingForms] = useState<Set<string>>(
+    new Set()
+  );
+  const [syncMessages, setSyncMessages] = useState<
+    Record<string, string>
+  >({});
 
   const fetchForms = async () => {
     try {
@@ -58,13 +63,13 @@ function App() {
         throw new Error("Google Picker configuration is missing.");
       }
 
-      // Get a fresh Google access token from our Django backend.
+      // Get a fresh Google access token from Django.
       const tokenResponse = await api.get(
         "/integrations/google/picker/token/"
       );
       const accessToken = tokenResponse.data.access_token;
 
-      // Load the Google API script if it isn't already loaded.
+      // Load Google API script if it isn't already loaded.
       if (!window.gapi) {
         await new Promise<void>((resolve, reject) => {
           const script = document.createElement("script");
@@ -78,7 +83,7 @@ function App() {
         });
       }
 
-      // Load the Picker module.
+      // Load the Google Picker module.
       await new Promise<void>((resolve) => {
         window.gapi.load("picker", {
           callback: resolve,
@@ -150,6 +155,7 @@ function App() {
     }
   };
 
+  // Synchronize responses from a specific Google Form.
   const syncForm = async (formId: string) => {
     try {
       setSyncingForms((prev) => new Set(prev).add(formId));
@@ -167,7 +173,7 @@ function App() {
 
       setSyncMessages((prev) => ({
         ...prev,
-        [formId]: `Sync completed! ${stats.candidates_created} new candidates created, ${stats.resumes_processed} resumes processed.`,
+        [formId]: `Sync completed! ${stats.responses_seen} responses checked, ${stats.candidates_created} new candidates created, ${stats.resumes_processed} resumes processed, ${stats.resumes_skipped} skipped.`,
       }));
 
       await fetchForms();
@@ -202,7 +208,10 @@ function App() {
           <h2>Connected Google Forms</h2>
 
           <div>
-            <button onClick={openGooglePicker} disabled={pickerLoading}>
+            <button
+              onClick={openGooglePicker}
+              disabled={pickerLoading}
+            >
               {pickerLoading ? "Please wait..." : "Select Google Form"}
             </button>
 
@@ -226,13 +235,31 @@ function App() {
               <div className="form-card" key={form.form_id}>
                 <div>
                   <h3>{form.title}</h3>
+
                   <p>Status: {form.sync_status}</p>
+
                   <p>
                     Last synced:{" "}
                     {form.last_synced_at
                       ? new Date(form.last_synced_at).toLocaleString()
                       : "Never"}
                   </p>
+
+                  <button
+                    onClick={() => syncForm(form.form_id)}
+                    disabled={
+                      syncingForms.has(form.form_id) ||
+                      !form.is_active
+                    }
+                  >
+                    {syncingForms.has(form.form_id)
+                      ? "Syncing..."
+                      : "Sync Now"}
+                  </button>
+
+                  {syncMessages[form.form_id] && (
+                    <p>{syncMessages[form.form_id]}</p>
+                  )}
                 </div>
               </div>
             ))}
