@@ -132,6 +132,15 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
 ]
 
+GOOGLE_LOGIN_REDIRECT_URI = os.getenv(
+    "GOOGLE_LOGIN_REDIRECT_URI"
+)
+
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
+
 
 
 
