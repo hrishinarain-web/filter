@@ -23,6 +23,8 @@ function App() {
   const [pickerLoading, setPickerLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [syncingForms, setSyncingForms] = useState<Set<string>>(new Set());
+  const [syncMessages, setSyncMessages] = useState<Record<string, string>>({});
 
   const fetchForms = async () => {
     try {
@@ -145,6 +147,46 @@ function App() {
           "Unable to open Google Picker."
       );
       setPickerLoading(false);
+    }
+  };
+
+  const syncForm = async (formId: string) => {
+    try {
+      setSyncingForms((prev) => new Set(prev).add(formId));
+
+      setSyncMessages((prev) => ({
+        ...prev,
+        [formId]: "",
+      }));
+
+      const response = await api.post(
+        `/integrations/google/forms/${formId}/sync/`
+      );
+
+      const stats = response.data.stats;
+
+      setSyncMessages((prev) => ({
+        ...prev,
+        [formId]: `Sync completed! ${stats.candidates_created} new candidates created, ${stats.resumes_processed} resumes processed.`,
+      }));
+
+      await fetchForms();
+    } catch (err: any) {
+      console.error("Form synchronization failed:", err);
+
+      setSyncMessages((prev) => ({
+        ...prev,
+        [formId]:
+          err.response?.data?.error ||
+          err.response?.data?.detail ||
+          "Synchronization failed. Please try again.",
+      }));
+    } finally {
+      setSyncingForms((prev) => {
+        const updated = new Set(prev);
+        updated.delete(formId);
+        return updated;
+      });
     }
   };
 
