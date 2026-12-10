@@ -1,0 +1,621 @@
+--progress is a global compose flag, better use `docker compose --progress xx build ...
+ Image resume-filter-web Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 324B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 6.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 114B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea
+#5 resolve docker.io/library/python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 571.99kB 0.3s done
+#7 DONE 0.3s
+
+#8 [3/5] COPY requirements.txt .
+#8 DONE 0.0s
+
+#9 [4/5] RUN pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirements.txt
+#9 1.807 Collecting Django (from -r requirements.txt (line 1))
+#9 1.937   Downloading django-6.1.4-py3-none-any.whl.metadata (3.9 kB)
+#9 2.165 Collecting djangorestframework (from -r requirements.txt (line 2))
+#9 2.197   Downloading djangorestframework-3.18.3-py3-none-any.whl.metadata (7.8 kB)
+#9 2.238 Collecting pgvector (from -r requirements.txt (line 4))
+#9 2.289   Downloading pgvector-0.5.1-py3-none-any.whl.metadata (19 kB)
+#9 2.387 Collecting python-dotenv (from -r requirements.txt (line 5))
+#9 2.428   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#9 2.782 Collecting docling (from -r requirements.txt (line 6))
+#9 2.806   Downloading docling-2.157.0-py3-none-any.whl.metadata (11 kB)
+#9 2.852 Collecting sentence-transformers (from -r requirements.txt (line 7))
+#9 2.884   Downloading sentence_transformers-6.3.0-py3-none-any.whl.metadata (20 kB)
+#9 3.113 Collecting pymupdf (from -r requirements.txt (line 8))
+#9 3.135   Downloading pymupdf-2.2-cp311-abi3-manylinux_2_28_aarch64.whl.metadata (26 kB)
+#9 3.194 Collecting google-api-python-client (from -r requirements.txt (line 9))
+#9 3.215   Downloading google_api_python_client-2.204.0-py3-none-any.whl.metadata (6.9 kB)
+#9 3.258 Collecting google-auth (from -r requirements.txt (line 10))
+#9 3.279   Downloading google_auth-2.63.4-py3-none-any.whl.metadata (6.0 kB)
+#9 3.311 Collecting google-auth-oauthlib (from -r requirements.txt (line 11))
+#9 3.332   Downloading google_auth_oauthlib-1.5.0-py3-none-any.whl.metadata (2.6 kB)
+#9 3.700 Collecting cryptography (from -r requirements.txt (line 12))
+#9 3.875   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl.metadata (4.5 kB)
+#9 3.927 Collecting django-cors-headers==4.9.0 (from -r requirements.txt (line 13))
+#9 3.956   Downloading django_cors_headers-4.9.0-py3-none-any.whl.metadata (16 kB)
+#9 4.002 Collecting psycopg[binary] (from -r requirements.txt (line 3))
+#9 4.031   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#9 4.086 Collecting asgiref>=3.6 (from django-cors-headers==4.9.0->-r requirements.txt (line 13))
+#9 4.114   Downloading asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+#9 4.356 Collecting sqlparse>=0.5.0 (from Django->-r requirements.txt (line 1))
+#9 4.383   Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+#9 4.516 Collecting typing-extensions>=4.6 (from psycopg[binary]->-r requirements.txt (line 3))
+#9 4.547   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 4.868 Collecting psycopg-binary==3.3.10 (from psycopg[binary]->-r requirements.txt (line 3))
+#9 4.894   Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#9 5.201 Collecting docling-slim==2.157.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 5.255   Downloading docling_slim-2.157.0-py3-none-any.whl.metadata (23 kB)
+#9 5.484 Collecting certifi>=2024.7.4 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 5.506   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 5.825 Collecting docling-core<3.0.0,>=2.109.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 5.876   Downloading docling_core-2.110.0-py3-none-any.whl.metadata (9.3 kB)
+#9 5.915 Collecting filetype<2.0.0,>=1.2.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 5.952   Downloading filetype-1.2.0-py2.py3-none-any.whl.metadata (6.5 kB)
+#9 5.984 Collecting langcodes<4.0.0,>=3.5.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.009   Downloading langcodes-3.5.1-py3-none-any.whl.metadata (30 kB)
+#9 6.068 Collecting pluggy<2.0.0,>=1.0.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.090   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#9 6.131 Collecting pydantic-settings<3.0.0,>=2.3.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.152   Downloading pydantic_settings-2.16.4-py3-none-any.whl.metadata (4.0 kB)
+#9 6.266 Collecting pydantic<3.0.0,>=2.0.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.285   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 6.420 Collecting requests<3.0.0,>=2.32.2 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.441   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#9 6.489 Collecting tqdm<5.0.0,>=4.65.0 (from docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.509   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+#9 6.586 Collecting accelerate<2,>=1.0.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.607   Downloading accelerate-1.16.0-py3-none-any.whl.metadata (19 kB)
+#9 6.652 Collecting beautifulsoup4<5.0.0,>=4.12.3 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.672   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+#9 6.698 Collecting defusedxml<0.8.0,>=0.7.1 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 6.718   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+#9 7.034 Collecting docling-ibm-models<5,>=4.0.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 7.069   Downloading docling_ibm_models-4.0.5-py3-none-any.whl.metadata (6.2 kB)
+#9 7.258 Collecting docling-parse<8.0.0,>=7.28.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 7.284   Downloading docling_parse-7.29.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (18 kB)
+#9 7.323 Collecting httpx<1.0.0,>=0.28 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 7.341   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#9 7.415 Collecting huggingface-hub<3,>=0.23 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 7.434   Downloading huggingface_hub-2.6.0-py3-none-any.whl.metadata (16 kB)
+#9 7.749 Collecting mail-parser<5.0.0,>=4.8.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 7.773   Downloading mail_parser-4.14.0-py3-none-any.whl.metadata (72 kB)
+#9 8.145 Collecting marko<3.0.0,>=2.1.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 8.169   Downloading marko-2.2.6-py3-none-any.whl.metadata (4.5 kB)
+#9 8.414 Collecting numpy<3.0.0,>=1.24.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 8.435   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (6.6 kB)
+#9 8.463 Collecting openpyxl<4.0.0,>=3.1.5 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 8.483   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+#9 8.631 Collecting pillow<14.0.0,>=10.0.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 8.653   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#9 8.956 Collecting polyfactory>=2.22.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 8.977   Downloading polyfactory-3.5.0-py3-none-any.whl.metadata (27 kB)
+#9 9.318 Collecting pylatexenc<3.0,>=2.10 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.342   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+#9 9.458 Collecting pypdfium2!=4.30.1,<6.0.0,>=4.30.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.479   Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (64 kB)
+#9 9.542 Collecting python-docx<2.0.0,>=1.2.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.563   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+#9 9.849 Collecting python-oxmsg<0.1.0,>=0.0.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.876   Downloading python_oxmsg-0.0.2-py3-none-any.whl.metadata (5.0 kB)
+#9 9.916 Collecting python-pptx<2.0.0,>=1.0.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.937   Downloading python_pptx-1.0.2-py3-none-any.whl.metadata (2.5 kB)
+#9 9.972 Collecting rapidocr<4.0.0,>=3.9.1 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 9.995   Downloading rapidocr-3.10.1-py3-none-any.whl.metadata (1.4 kB)
+#9 10.06 Collecting rich>=13.0.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.08   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+#9 10.13 Collecting rtree<2.0.0,>=1.3.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.15   Downloading rtree-1.4.1-py3-none-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (2.1 kB)
+#9 10.27 Collecting scipy<2.0.0,>=1.9.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.29   Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (62 kB)
+#9 10.39 Collecting torch<3.0.0,>=2.2.2 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.41   Downloading torch-2.15.0-cp312-cp312-manylinux_2_28_aarch64.whl.metadata (36 kB)
+#9 10.49 Collecting torchvision<1,>=0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.65   Downloading torchvision-0.29.2-py3-none-manylinux_2_28_aarch64.whl.metadata (5.7 kB)
+#9 10.71 Collecting typer<0.28.0,>=0.19.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.73   Downloading typer-0.27.3-py3-none-any.whl.metadata (16 kB)
+#9 10.92 Collecting websockets<18.0,>=14.0 (from docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 10.95   Downloading websockets-17.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (6.3 kB)
+#9 11.00 Collecting transformers<6.0.0,>=5.0.0 (from sentence-transformers->-r requirements.txt (line 7))
+#9 11.02   Downloading transformers-5.27.0-py3-none-any.whl.metadata (27 kB)
+#9 11.22 Collecting tokenizers>=0.19 (from sentence-transformers->-r requirements.txt (line 7))
+#9 11.24   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (9.8 kB)
+#9 11.33 Collecting scikit-learn>=1.1.0 (from sentence-transformers->-r requirements.txt (line 7))
+#9 11.35   Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.3 kB)
+#9 11.40 Collecting networkx (from pymupdf->-r requirements.txt (line 8))
+#9 11.43   Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+#9 11.50 Collecting onnxruntime (from pymupdf->-r requirements.txt (line 8))
+#9 11.52   Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl.metadata (5.8 kB)
+#9 11.56 Collecting pyyaml (from pymupdf->-r requirements.txt (line 8))
+#9 11.58   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.3 kB)
+#9 11.61 Collecting pymupdf-layout==2.2 (from pymupdf->-r requirements.txt (line 8))
+#9 11.63   Downloading pymupdf_layout-2.2-py3-none-any.whl.metadata (657 bytes)
+#9 11.70 Collecting psutil (from pymupdf->-r requirements.txt (line 8))
+#9 11.72   Downloading psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (22 kB)
+#9 11.76 Collecting tabulate (from pymupdf->-r requirements.txt (line 8))
+#9 11.78   Downloading tabulate-0.10.0-py3-none-any.whl.metadata (40 kB)
+#9 11.83 Collecting pymupdf4llm==2.2 (from pymupdf->-r requirements.txt (line 8))
+#9 11.85   Downloading pymupdf4llm-2.2-py3-none-any.whl.metadata (648 bytes)
+#9 11.89 Collecting httplib2<1.0.0,>=0.19.0 (from google-api-python-client->-r requirements.txt (line 9))
+#9 11.91   Downloading httplib2-0.32.1-py3-none-any.whl.metadata (2.2 kB)
+#9 11.97 Collecting google-auth-httplib2<1.0.0,>=0.2.0 (from google-api-python-client->-r requirements.txt (line 9))
+#9 11.99   Downloading google_auth_httplib2-0.4.4-py3-none-any.whl.metadata (3.0 kB)
+#9 12.07 Collecting google-api-core!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.0,<3.0.0,>=1.31.5 (from google-api-python-client->-r requirements.txt (line 9))
+#9 12.09   Downloading google_api_core-2.46.0-py3-none-any.whl.metadata (3.2 kB)
+#9 12.12 Collecting uritemplate<5,>=3.0.1 (from google-api-python-client->-r requirements.txt (line 9))
+#9 12.14   Downloading uritemplate-4.2.0-py3-none-any.whl.metadata (2.6 kB)
+#9 12.17 Collecting pyasn1-modules>=0.2.1 (from google-auth->-r requirements.txt (line 10))
+#9 12.20   Downloading pyasn1_modules-0.4.2-py3-none-any.whl.metadata (3.5 kB)
+#9 12.30 Collecting requests-oauthlib>=0.7.0 (from google-auth-oauthlib->-r requirements.txt (line 11))
+#9 12.32   Downloading requests_oauthlib-2.0.0-py2.py3-none-any.whl.metadata (11 kB)
+#9 12.43 Collecting cffi>=2.0.0 (from cryptography->-r requirements.txt (line 12))
+#9 12.46   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (2.5 kB)
+#9 12.48 Collecting pycparser (from cffi>=2.0.0->cryptography->-r requirements.txt (line 12))
+#9 12.50   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#9 12.54 Collecting googleapis-common-protos<2.0.0,>=1.69.2 (from google-api-core!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.0,<3.0.0,>=1.31.5->google-api-python-client->-r requirements.txt (line 9))
+#9 12.56   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#9 12.87 Collecting protobuf<8.0.0,>=6.33.5 (from google-api-core!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.0,<3.0.0,>=1.31.5->google-api-python-client->-r requirements.txt (line 9))
+#9 12.89   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_aarch64.whl.metadata (595 bytes)
+#9 12.92 Collecting proto-plus<2.0.0,>=1.26.1 (from google-api-core!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.0,<3.0.0,>=1.31.5->google-api-python-client->-r requirements.txt (line 9))
+#9 12.94   Downloading proto_plus-1.29.0-py3-none-any.whl.metadata (2.2 kB)
+#9 13.01 Collecting opentelemetry-api<2.0.0,>=1.44.0 (from google-api-core!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.0,<3.0.0,>=1.31.5->google-api-python-client->-r requirements.txt (line 9))
+#9 13.03   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#9 13.07 Collecting pyparsing<4,>=3.1 (from httplib2<1.0.0,>=0.19.0->google-api-python-client->-r requirements.txt (line 9))
+#9 13.09   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+#9 13.12 Collecting click<9.0.0,>=8.4.2 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.14   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 13.19 Collecting filelock>=3.10.0 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.20   Downloading filelock-4.4.1-py3-none-any.whl.metadata (2.3 kB)
+#9 13.24 Collecting fsspec>=2023.5.0 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.26   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#9 13.33 Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.35   Downloading hf_xet-1.8.2-cp38-abi3-manylinux_2_28_aarch64.whl.metadata (4.9 kB)
+#9 13.38 Collecting httpx2<3,>=2.0.0 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.40   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#9 13.43 Collecting packaging>=20.9 (from huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.45   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#9 13.51 Collecting pyasn1<0.7.0,>=0.6.1 (from pyasn1-modules>=0.2.1->google-auth->-r requirements.txt (line 10))
+#9 13.53   Downloading pyasn1-0.6.5-py3-none-any.whl.metadata (8.4 kB)
+#9 13.56 Collecting oauthlib>=3.0.0 (from requests-oauthlib>=0.7.0->google-auth-oauthlib->-r requirements.txt (line 11))
+#9 13.58   Downloading oauthlib-4.0.1-py3-none-any.whl.metadata (8.6 kB)
+#9 13.64 Collecting joblib>=1.4.0 (from scikit-learn>=1.1.0->sentence-transformers->-r requirements.txt (line 7))
+#9 13.66   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+#9 13.71 Collecting narwhals>=2.0.1 (from scikit-learn>=1.1.0->sentence-transformers->-r requirements.txt (line 7))
+#9 13.74   Downloading narwhals-2.31.0-py3-none-any.whl.metadata (15 kB)
+#9 13.76 Collecting threadpoolctl>=3.5.0 (from scikit-learn>=1.1.0->sentence-transformers->-r requirements.txt (line 7))
+#9 13.78   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+#9 13.92 Collecting setuptools>=77.0.3 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 13.95   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+#9 14.01 Collecting sympy>=1.13.3 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.04   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+#9 14.07 Collecting jinja2 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.09   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#9 14.12 Collecting cuda-toolkit==13.2.2 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.14   Downloading cuda_toolkit-13.2.2-py2.py3-none-any.whl.metadata (20 kB)
+#9 14.21 Collecting cuda-bindings<14,>=13.0.3 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.23   Downloading cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (2.5 kB)
+#9 14.27 Collecting nvidia-cudnn-cu13==9.26.0.51 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.29   Downloading nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_aarch64.whl.metadata (1.9 kB)
+#9 14.31 Collecting nvidia-cusparselt-cu13==0.8.1 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.34   Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_aarch64.whl.metadata (12 kB)
+#9 14.37 Collecting nvidia-nccl-cu13==2.30.7 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.39   Downloading nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_aarch64.whl.metadata (2.1 kB)
+#9 14.42 Collecting nvidia-nvshmem-cu13==3.7.2 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.44   Downloading nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (2.2 kB)
+#9 14.51 Collecting triton~=3.9.0 (from torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.54   Downloading triton-3.9.0-cp312-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (978 bytes)
+#9 14.58 Collecting nvidia-cublas==13.4.1.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.60   Downloading nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_aarch64.whl.metadata (1.8 kB)
+#9 14.63 Collecting nvidia-cuda-nvrtc==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.65   Downloading nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+#9 14.68 Collecting nvidia-cuda-runtime==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.70   Downloading nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+#9 14.73 Collecting nvidia-cufft==12.2.0.57.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.75   Downloading nvidia_cufft-12.2.0.57-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+#9 14.78 Collecting nvidia-nvjitlink<14,>=13.2.86 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.86   Downloading nvidia_nvjitlink-13.5.79-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (968 bytes)
+#9 14.89 Collecting nvidia-cufile==1.17.1.22.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.91   Downloading nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_aarch64.whl.metadata (1.8 kB)
+#9 14.95 Collecting nvidia-cuda-cupti==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 14.98   Downloading nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_aarch64.whl.metadata (1.8 kB)
+#9 15.01 Collecting nvidia-cusolver==12.2.0.11.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 15.03   Downloading nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_aarch64.whl.metadata (1.9 kB)
+#9 15.07 Collecting nvidia-cusparse==12.7.10.12.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 15.09   Downloading nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+#9 15.13 Collecting nvidia-nvtx==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 15.15   Downloading nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.9 kB)
+#9 15.20 Collecting nvidia-cuda-cccl (from nvidia-nvshmem-cu13==3.7.2->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 15.22   Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.7 kB)
+#9 15.81 Collecting regex>=2025.10.22 (from transformers<6.0.0,>=5.0.0->sentence-transformers->-r requirements.txt (line 7))
+#9 15.83   Downloading regex-2026.12.8-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (42 kB)
+#9 16.04 Collecting safetensors>=0.8.0 (from transformers<6.0.0,>=5.0.0->sentence-transformers->-r requirements.txt (line 7))
+#9 16.06   Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.2 kB)
+#9 16.12 Collecting kernels<0.20,>=0.19.1 (from transformers<6.0.0,>=5.0.0->sentence-transformers->-r requirements.txt (line 7))
+#9 16.15   Downloading kernels-0.19.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (3.2 kB)
+#9 16.18 Collecting flatbuffers (from onnxruntime->pymupdf->-r requirements.txt (line 8))
+#9 16.20   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+#9 16.28 Collecting soupsieve>=1.6.1 (from beautifulsoup4<5.0.0,>=4.12.3->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 16.31   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+#9 16.34 Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 16.36   Downloading cuda_pathfinder-1.9.1-py3-none-any.whl.metadata (1.9 kB)
+#9 16.41 Collecting jsonschema<5.0.0,>=4.16.0 (from docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 16.43   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#9 16.47 Collecting jsonref<2.0.0,>=1.1.0 (from docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 16.49   Downloading jsonref-1.1.0-py3-none-any.whl.metadata (2.7 kB)
+#9 16.65 Collecting pandas<4.0.0,>=2.1.4 (from docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 16.68   Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (16 kB)
+#9 17.01 Collecting latex2mathml<4.0.0,>=3.77.0 (from docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.04   Downloading latex2mathml-3.81.1-py3-none-any.whl.metadata (15 kB)
+#9 17.41 Collecting doclang<0.12,>=0.11.0 (from docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.43   Downloading doclang-0.11.0-py3-none-any.whl.metadata (5.5 kB)
+#9 17.75 Collecting semchunk<4.0.0,>=2.2.0 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.77   Downloading semchunk-3.2.5-py3-none-any.whl.metadata (14 kB)
+#9 17.84 Collecting tree-sitter<0.27.0,>=0.25.0 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.86   Downloading tree_sitter-0.26.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (9.9 kB)
+#9 17.89 Collecting tree-sitter-python>=0.23.6 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.91   Downloading tree_sitter_python-0.25.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (1.9 kB)
+#9 17.94 Collecting tree-sitter-c>=0.23.4 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 17.96   Downloading tree_sitter_c-0.24.2-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (1.8 kB)
+#9 17.99 Collecting tree-sitter-javascript>=0.23.1 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.01   Downloading tree_sitter_javascript-0.25.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.2 kB)
+#9 18.04 Collecting tree-sitter-typescript>=0.23.2 (from docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.06   Downloading tree_sitter_typescript-0.23.2-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (2.3 kB)
+#9 18.15 Collecting anyio (from httpx<1.0.0,>=0.28->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.17   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 18.20 Collecting httpcore==1.* (from httpx<1.0.0,>=0.28->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.22   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 18.26 Collecting idna (from httpx<1.0.0,>=0.28->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.28   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#9 18.31 Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0.0,>=0.28->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.33   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 18.38 Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.41   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#9 18.56 Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub<3,>=0.23->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 18.58   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#9 18.95 Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn>=1.1.0->sentence-transformers->-r requirements.txt (line 7))
+#9 19.01   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+#9 19.08 Collecting tomlkit>=0.13.3 (from kernels<0.20,>=0.19.1->transformers<6.0.0,>=5.0.0->sentence-transformers->-r requirements.txt (line 7))
+#9 19.10   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+#9 19.13 Collecting et-xmlfile (from openpyxl<4.0.0,>=3.1.5->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 19.15   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+#9 19.27 Collecting faker>=5.0.0 (from polyfactory>=2.22.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 19.30   Downloading faker-40.69.0-py3-none-any.whl.metadata (16 kB)
+#9 19.33 Collecting annotated-types>=0.6.0 (from pydantic<3.0.0,>=2.0.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 19.36   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 20.76 Collecting pydantic-core==2.50.5 (from pydantic<3.0.0,>=2.0.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 20.82   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (6.6 kB)
+#9 20.86 Collecting typing-inspection>=0.4.4 (from pydantic<3.0.0,>=2.0.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 20.88   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 21.36 Collecting lxml>=3.1.0 (from python-docx<2.0.0,>=1.2.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 21.38   Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (4.6 kB)
+#9 21.47 Collecting olefile (from python-oxmsg<0.1.0,>=0.0.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 21.49   Downloading olefile-0.47-py2.py3-none-any.whl.metadata (9.7 kB)
+#9 21.59 Collecting XlsxWriter>=0.5.7 (from python-pptx<2.0.0,>=1.0.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 21.61   Downloading xlsxwriter-3.3.5-py3-none-any.whl.metadata (3.2 kB)
+#9 21.68 Collecting pyclipper>=1.2.0 (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 21.70   Downloading pyclipper-1.4.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (8.6 kB)
+#9 21.78 Collecting opencv-python-headless>=4.5.1.48 (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 22.01   Downloading opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_aarch64.whl.metadata (20 kB)
+#9 22.07 Collecting six>=1.15.0 (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 22.09   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+#9 22.42 Collecting Shapely!=2.0.4,>=1.7.1 (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 22.51   Downloading shapely-2.2.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (6.7 kB)
+#9 22.61 Collecting omegaconf!=2.2.1 (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 22.69   Downloading omegaconf-2.4.0-py3-none-any.whl.metadata (4.9 kB)
+#9 22.74 Collecting colorlog (from rapidocr<4.0.0,>=3.9.1->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 22.77   Downloading colorlog-6.12.0-py3-none-any.whl.metadata (11 kB)
+#9 22.98 Collecting charset_normalizer<4,>=2 (from requests<3.0.0,>=2.32.2->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.01   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#9 23.08 Collecting urllib3<3,>=1.26 (from requests<3.0.0,>=2.32.2->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.10   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#9 23.14 Collecting markdown-it-py>=2.2.0 (from rich>=13.0.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.17   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+#9 23.21 Collecting pygments<3.0.0,>=2.13.0 (from rich>=13.0.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.23   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#9 23.27 Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.29   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+#9 23.34 Collecting shellingham>=1.3.0 (from typer<0.28.0,>=0.19.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.36   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+#9 23.39 Collecting annotated-doc>=0.0.2 (from typer<0.28.0,>=0.19.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.41   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 23.50 Collecting MarkupSafe>=2.0 (from jinja2->torch<3.0.0,>=2.2.2->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.52   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#9 23.59 Collecting attrs>=22.2.0 (from jsonschema<5.0.0,>=4.16.0->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.61   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#9 23.64 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema<5.0.0,>=4.16.0->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.66   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#9 23.70 Collecting referencing>=0.28.4 (from jsonschema<5.0.0,>=4.16.0->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 23.72   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#9 24.05 Collecting rpds-py>=0.25.0 (from jsonschema<5.0.0,>=4.16.0->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.08   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.1 kB)
+#9 24.11 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.0.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.13   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+#9 24.18 Collecting python-dateutil>=2.9.0 (from pandas<4.0.0,>=2.1.4->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.20   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#9 24.51 Collecting mpire[dill] (from semchunk<4.0.0,>=2.2.0->docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.53   Downloading mpire-2.10.2-py3-none-any.whl.metadata (14 kB)
+#9 24.66 Collecting tzdata (from python-dateutil>=2.9.0->pandas<4.0.0,>=2.1.4->docling-core<3.0.0,>=2.109.0->docling-slim==2.157.0->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.68   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#9 24.75 Collecting multiprocess>=0.70.15 (from mpire[dill]->semchunk<4.0.0,>=2.2.0->docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.77   Downloading multiprocess-0.70.19-py312-none-any.whl.metadata (7.5 kB)
+#9 24.82 Collecting dill>=0.4.1 (from multiprocess>=0.70.15->mpire[dill]->semchunk<4.0.0,>=2.2.0->docling-core[chunking]<3.0.0,>=2.109.0; extra == "standard"->docling-slim[standard]==2.157.0->docling->-r requirements.txt (line 6))
+#9 24.84   Downloading dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+#9 24.88 Downloading django_cors_headers-4.9.0-py3-none-any.whl (12 kB)
+#9 24.91 Downloading django-6.1.4-py3-none-any.whl (8.4 MB)
+#9 29.08    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.4/8.4 MB 2.1 MB/s eta 0:00:00
+#9 29.11 Downloading djangorestframework-3.18.3-py3-none-any.whl (903 kB)
+#9 29.51    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 904.0/904.0 kB 2.3 MB/s eta 0:00:00
+#9 29.54 Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (4.1 MB)
+#9 33.18    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 1.1 MB/s eta 0:00:00
+#9 33.22 Downloading pgvector-0.5.1-py3-none-any.whl (31 kB)
+#9 33.29 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#9 33.34 Downloading docling-2.157.0-py3-none-any.whl (5.4 kB)
+#9 33.42 Downloading docling_slim-2.157.0-py3-none-any.whl (1.4 MB)
+#9 35.11    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 920.0 kB/s eta 0:00:00
+#9 35.13 Downloading sentence_transformers-6.3.0-py3-none-any.whl (780 kB)
+#9 35.61    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 780.3/780.3 kB 1.6 MB/s eta 0:00:00
+#9 35.64 Downloading pymupdf-2.2-cp311-abi3-manylinux_2_28_aarch64.whl (68.3 MB)
+#9 60.29    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.3/68.3 MB 2.8 MB/s eta 0:00:00
+#9 60.32 Downloading pymupdf_layout-2.2-py3-none-any.whl (1.0 kB)
+#9 60.35 Downloading pymupdf4llm-2.2-py3-none-any.whl (1.0 kB)
+#9 60.37 Downloading google_api_python_client-2.204.0-py3-none-any.whl (17.2 MB)
+#9 66.51    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.2/17.2 MB 2.8 MB/s eta 0:00:00
+#9 66.53 Downloading google_auth-2.63.4-py3-none-any.whl (280 kB)
+#9 66.68 Downloading google_auth_oauthlib-1.5.0-py3-none-any.whl (20 kB)
+#9 66.71 Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl (4.9 MB)
+#9 68.45    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 2.8 MB/s eta 0:00:00
+#9 68.47 Downloading asgiref-3.13.0-py3-none-any.whl (27 kB)
+#9 68.51 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (222 kB)
+#9 68.59 Downloading google_api_core-2.46.0-py3-none-any.whl (233 kB)
+#9 68.66 Downloading google_auth_httplib2-0.4.4-py3-none-any.whl (9.5 kB)
+#9 68.69 Downloading httplib2-0.32.1-py3-none-any.whl (92 kB)
+#9 68.76 Downloading huggingface_hub-2.6.0-py3-none-any.whl (867 kB)
+#9 69.00    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 867.1/867.1 kB 4.0 MB/s eta 0:00:00
+#9 69.03 Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (15.3 MB)
+#9 72.85    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.3/15.3 MB 4.1 MB/s eta 0:00:00
+#9 72.87 Downloading pyasn1_modules-0.4.2-py3-none-any.whl (181 kB)
+#9 72.93 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (814 kB)
+#9 73.11    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.7/814.7 kB 4.2 MB/s eta 0:00:00
+#9 73.13 Downloading requests_oauthlib-2.0.0-py2.py3-none-any.whl (24 kB)
+#9 73.16 Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (8.9 MB)
+#9 75.59    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 3.6 MB/s eta 0:00:00
+#9 75.61 Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (34.0 MB)
+#9 85.04    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 34.0/34.0 MB 3.6 MB/s eta 0:00:00
+#9 85.08 Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+#9 85.11 Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (3.5 MB)
+#9 86.22    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 3.1 MB/s eta 0:00:00
+#9 86.25 Downloading torch-2.15.0-cp312-cp312-manylinux_2_28_aarch64.whl (483.7 MB)
+#9 336.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 483.7/483.7 MB 2.4 MB/s eta 0:00:00
+#9 336.8 Downloading cuda_toolkit-13.2.2-py2.py3-none-any.whl (2.6 kB)
+#9 336.9 Downloading nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_aarch64.whl (595.3 MB)
+#9 514.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 595.3/595.3 MB 2.2 MB/s eta 0:00:00
+#9 514.4 Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_aarch64.whl (221.1 MB)
+#9 604.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.1/221.1 MB 3.2 MB/s eta 0:00:00
+#9 604.5 Downloading nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_aarch64.whl (216.0 MB)
+#9 870.6    ━━━━━━━━━━━━━━━━━                        94.4/216.0 MB 2.8 MB/s eta 0:00:44
+#9 870.9 Downloading nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (135.2 MB)
+#9 911.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.2/135.2 MB 3.3 MB/s eta 0:00:00
+#9 911.8 Downloading nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_aarch64.whl (513.0 MB)
+#9 1369.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 513.0/513.0 MB 1.3 MB/s eta 0:00:00
+#9 1369.1 Downloading nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_aarch64.whl (11.8 MB)
+#9 1374.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.8/11.8 MB 2.2 MB/s eta 0:00:00
+#9 1374.6 Downloading nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (44.8 MB)
+#9 1388.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.8/44.8 MB 3.3 MB/s eta 0:00:00
+#9 1388.2 Downloading nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (2.3 MB)
+#9 1389.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 2.3 MB/s eta 0:00:00
+#9 1389.3 Downloading nvidia_cufft-12.2.0.57-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (218.2 MB)
+#9 1549.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.2/218.2 MB 2.6 MB/s eta 0:00:00
+#9 1549.7 Downloading nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_aarch64.whl (1.2 MB)
+#9 1549.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 5.3 MB/s eta 0:00:00
+#9 1550.0 Downloading nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_aarch64.whl (250.4 MB)
+#9 1634.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.4/250.4 MB 3.3 MB/s eta 0:00:00
+#9 1634.6 Downloading nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (169.0 MB)
+#9 1732.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 169.0/169.0 MB 1.7 MB/s eta 0:00:00
+#9 1732.8 Downloading nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (154 kB)
+#9 1732.9 Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+#9 1733.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 3.2 MB/s eta 0:00:00
+#9 1733.7 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+#9 1733.8 Downloading transformers-5.27.0-py3-none-any.whl (14.0 MB)
+#9 1738.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.0/14.0 MB 3.0 MB/s eta 0:00:00
+#9 1738.5 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 1738.6 Downloading uritemplate-4.2.0-py3-none-any.whl (11 kB)
+#9 1738.6 Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl (23.2 MB)
+#9 1745.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23.2/23.2 MB 3.2 MB/s eta 0:00:00
+#9 1745.8 Downloading psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (156 kB)
+#9 1745.9 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#9 1745.9 Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+#9 1746.0 Downloading accelerate-1.16.0-py3-none-any.whl (389 kB)
+#9 1746.1 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+#9 1746.2 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 1746.2 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 1746.3 Downloading cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (7.3 MB)
+#9 1748.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.3/7.3 MB 4.3 MB/s eta 0:00:00
+#9 1748.0 Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+#9 1748.1 Downloading docling_core-2.110.0-py3-none-any.whl (371 kB)
+#9 1748.2 Downloading docling_ibm_models-4.0.5-py3-none-any.whl (69 kB)
+#9 1748.2 Downloading docling_parse-7.29.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (11.2 MB)
+#9 1753.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.2/11.2 MB 2.5 MB/s eta 0:00:00
+#9 1753.4 Downloading filelock-4.4.1-py3-none-any.whl (245 kB)
+#9 1753.5 Downloading filetype-1.2.0-py2.py3-none-any.whl (19 kB)
+#9 1753.5 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#9 1753.6 Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+#9 1753.7 Downloading hf_xet-1.8.2-cp38-abi3-manylinux_2_28_aarch64.whl (4.2 MB)
+#9 1754.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 3.8 MB/s eta 0:00:00
+#9 1755.0 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#9 1755.0 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 1755.1 Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+#9 1755.1 Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#9 1755.1 Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+#9 1755.4 Downloading kernels-0.19.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (2.2 MB)
+#9 1755.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 4.8 MB/s eta 0:00:00
+#9 1755.9 Downloading langcodes-3.5.1-py3-none-any.whl (183 kB)
+#9 1756.0 Downloading mail_parser-4.14.0-py3-none-any.whl (121 kB)
+#9 1756.0 Downloading marko-2.2.6-py3-none-any.whl (58 kB)
+#9 1756.0 Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
+#9 1756.2 Downloading oauthlib-4.0.1-py3-none-any.whl (161 kB)
+#9 1756.2 Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+#9 1756.3 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#9 1756.3 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#9 1756.4 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#9 1757.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 4.3 MB/s eta 0:00:00
+#9 1757.9 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#9 1757.9 Downloading polyfactory-3.5.0-py3-none-any.whl (63 kB)
+#9 1758.3 Downloading proto_plus-1.29.0-py3-none-any.whl (50 kB)
+#9 1758.3 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_aarch64.whl (344 kB)
+#9 1758.4 Downloading pyasn1-0.6.5-py3-none-any.whl (84 kB)
+#9 1758.4 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 1758.6 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (2.1 MB)
+#9 1759.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 4.8 MB/s eta 0:00:00
+#9 1759.0 Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+#9 1759.1 Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+#9 1759.1 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+#9 1759.2 Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (3.9 MB)
+#9 1760.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 2.6 MB/s eta 0:00:00
+#9 1760.7 Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+#9 1760.8 Downloading python_oxmsg-0.0.2-py3-none-any.whl (31 kB)
+#9 1760.9 Downloading python_pptx-1.0.2-py3-none-any.whl (472 kB)
+#9 1761.2 Downloading rapidocr-3.10.1-py3-none-any.whl (27.3 MB)
+#9 1776.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.3/27.3 MB 1.8 MB/s eta 0:00:00
+#9 1776.6 Downloading regex-2026.12.8-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (818 kB)
+#9 1776.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 818.8/818.8 kB 3.9 MB/s eta 0:00:00
+#9 1776.8 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#9 1776.9 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+#9 1777.0 Downloading rtree-1.4.1-py3-none-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (459 kB)
+#9 1777.6 Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (502 kB)
+#9 1777.9 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+#9 1778.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 3.4 MB/s eta 0:00:00
+#9 1778.2 Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+#9 1780.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 3.6 MB/s eta 0:00:00
+#9 1780.0 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+#9 1780.0 Downloading torchvision-0.29.2-py3-none-manylinux_2_28_aarch64.whl (7.7 MB)
+#9 1781.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.7/7.7 MB 4.4 MB/s eta 0:00:00
+#9 1781.8 Downloading triton-3.9.0-cp312-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (263.3 MB)
+#9 1866.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.3/263.3 MB 3.4 MB/s eta 0:00:00
+#9 1866.5 Downloading typer-0.27.3-py3-none-any.whl (123 kB)
+#9 1866.6 Downloading websockets-17.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (227 kB)
+#9 1866.6 Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+#9 1866.7 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#9 1866.7 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#9 1866.8 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 1866.8 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 1866.8 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 1866.9 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (239 kB)
+#9 1867.0 Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+#9 1867.0 Downloading cuda_pathfinder-1.9.1-py3-none-any.whl (63 kB)
+#9 1867.0 Downloading doclang-0.11.0-py3-none-any.whl (127 kB)
+#9 1867.1 Downloading faker-40.69.0-py3-none-any.whl (2.1 MB)
+#9 1867.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 4.2 MB/s eta 0:00:00
+#9 1867.6 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#9 1867.6 Downloading jsonref-1.1.0-py3-none-any.whl (9.4 kB)
+#9 1867.7 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#9 1867.7 Downloading latex2mathml-3.81.1-py3-none-any.whl (79 kB)
+#9 1867.7 Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (5.0 MB)
+#9 1868.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 4.4 MB/s eta 0:00:00
+#9 1868.9 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+#9 1869.0 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
+#9 1869.0 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+#9 1869.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 5.9 MB/s eta 0:00:00
+#9 1869.1 Downloading nvidia_nvjitlink-13.5.79-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (46.4 MB)
+#9 1883.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.4/46.4 MB 3.1 MB/s eta 0:00:00
+#9 1883.9 Downloading omegaconf-2.4.0-py3-none-any.whl (254 kB)
+#9 1884.1 Downloading opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_aarch64.whl (40.0 MB)
+#9 1897.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.0/40.0 MB 3.0 MB/s eta 0:00:00
+#9 1897.6 Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (11.5 MB)
+#9 1900.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.5/11.5 MB 4.1 MB/s eta 0:00:00
+#9 1900.5 Downloading pyclipper-1.4.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (961 kB)
+#9 1900.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 961.4/961.4 kB 4.1 MB/s eta 0:00:00
+#9 1900.8 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#9 1901.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 3.9 MB/s eta 0:00:00
+#9 1901.1 Downloading semchunk-3.2.5-py3-none-any.whl (13 kB)
+#9 1901.1 Downloading shapely-2.2.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (2.2 MB)
+#9 1901.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 4.3 MB/s eta 0:00:00
+#9 1901.6 Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+#9 1901.7 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+#9 1901.7 Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+#9 1901.7 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+#9 1901.8 Downloading tree_sitter-0.26.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (647 kB)
+#9 1901.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 647.9/647.9 kB 5.1 MB/s eta 0:00:00
+#9 1901.9 Downloading tree_sitter_c-0.24.2-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (94 kB)
+#9 1902.0 Downloading tree_sitter_javascript-0.25.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (106 kB)
+#9 1902.0 Downloading tree_sitter_python-0.25.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (110 kB)
+#9 1902.0 Downloading tree_sitter_typescript-0.23.2-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (351 kB)
+#9 1902.2 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#9 1902.3 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 1902.3 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#9 1902.3 Downloading xlsxwriter-3.3.5-py3-none-any.whl (192 kB)
+#9 1902.4 Downloading colorlog-6.12.0-py3-none-any.whl (12 kB)
+#9 1902.4 Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+#9 1902.4 Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (4.1 MB)
+#9 1903.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 2.9 MB/s eta 0:00:00
+#9 1903.8 Downloading olefile-0.47-py2.py3-none-any.whl (114 kB)
+#9 1903.9 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#9 1904.0 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 1904.0 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#9 1904.1 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#9 1904.1 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#9 1904.2 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#9 1904.2 Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (373 kB)
+#9 1904.4 Downloading multiprocess-0.70.19-py312-none-any.whl (150 kB)
+#9 1904.5 Downloading mpire-2.10.2-py3-none-any.whl (272 kB)
+#9 1904.7 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#9 1904.9 Downloading dill-0.4.1-py3-none-any.whl (120 kB)
+#9 1913.7 
+#9 1913.7 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#9 1913.7 [notice] To update, run: pip install --upgrade pip
+#9 1913.7 ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+#9 1913.7     unknown package:
+#9 1913.7         Expected sha256 ca786ffa5a647c75d4d1f5cc72a6c4f537947e2ba8823d7c8aaf768e7a7b9f77
+#9 1913.7              Got        91b984b27a8016c6be4667fe42930674fde5bd743b956e6af85bf2674dc9e03c
+#9 1913.7 
+#9 ERROR: process "/bin/sh -c pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirements.txt" did not complete successfully: exit code: 1
+------
+ > [4/5] RUN pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirements.txt:
+1904.7 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+1904.9 Downloading dill-0.4.1-py3-none-any.whl (120 kB)
+1913.7 
+1913.7 [notice] A new release of pip is available: 25.0.1 -> 26.3
+1913.7 [notice] To update, run: pip install --upgrade pip
+1913.7 ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+1913.7     unknown package:
+1913.7         Expected sha256 ca786ffa5a647c75d4d1f5cc72a6c4f537947e2ba8823d7c8aaf768e7a7b9f77
+1913.7              Got        91b984b27a8016c6be4667fe42930674fde5bd743b956e6af85bf2674dc9e03c
+1913.7 
+------
+Dockerfile:11
+
+--------------------
+
+   9 |     COPY requirements.txt .
+
+  10 |     
+
+  11 | >>> RUN pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirements.txt
+
+  12 |     
+
+  13 |     COPY . .
+
+--------------------
+
+failed to solve: process "/bin/sh -c pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirements.txt" did not complete successfully: exit code: 1
+
