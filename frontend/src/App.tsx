@@ -10,6 +10,15 @@ interface GoogleForm {
   last_synced_at: string | null;
 }
 
+
+interface Candidate {
+  candidate_id: number;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  relevance_score: number;
+}
+
 declare global {
   interface Window {
     gapi: any;
@@ -30,6 +39,13 @@ function App() {
   const [syncMessages, setSyncMessages] = useState<
     Record<string, string>
   >({});
+  const [jobTitle, setJobTitle] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [selectedFormId, setSelectedFormId] = useState("");
+  const [rankingLoading, setRankingLoading] = useState(false);
+  const [rankingError, setRankingError] = useState("");
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [jobMessage, setJobMessage] = useState("");
 
   const fetchForms = async () => {
     try {
@@ -194,6 +210,36 @@ function App() {
         return updated;
       });
     }
+  };
+  const rankCandidates = async (event: React.FormEvent) => {
+  event.preventDefault();
+
+  try {
+    setRankingLoading(true);
+    setRankingError("");
+    setJobMessage("");
+    setCandidates([]);
+
+    const response = await api.post("/jobs/", {
+      title: jobTitle,
+      job_description: jobDescription,
+      form_id: selectedFormId,
+    });
+
+    setCandidates(response.data.candidates);
+    setJobMessage(
+      `Found ${response.data.total_candidates} relevant candidates.`
+    );
+  } catch (err: any) {
+    console.error("Candidate ranking failed:", err);
+    setRankingError(
+      err.response?.data?.error ||
+        err.response?.data?.detail ||
+        "Unable to rank candidates. Please try again."
+    );
+  } finally {
+    setRankingLoading(false);
+  }
   };
 
   return (
