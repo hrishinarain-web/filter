@@ -28,6 +28,11 @@ urlpatterns = [
         views.list_google_forms,
         name="google-forms-list",
     ),
+    path(
+        "google/picker/token/",
+        views.google_picker_token,
+        name="google-picker-token"
+    ),
 
 
 ]

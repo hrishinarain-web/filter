@@ -11,6 +11,7 @@ from rest_framework.decorators import (
 )
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from .services.oauth_service import refresh_google_access_token
 
 
 from .services.sync_service import sync_form_responses
@@ -336,3 +337,38 @@ def list_google_forms(request):
         "total_forms": len(data),
         "forms": data,
     })
+
+
+
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def google_picker_token(request):
+    integration = GoogleIntegration.objects.filter(
+        user=request.user,
+        is_active=True
+    ).first()
+
+    if not integration or not integration.refresh_token_encrypted:
+        return Response(
+            {"error": "Google account is not connected."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        credentials = refresh_google_access_token(
+            integration.refresh_token_encrypted
+        )
+
+        return Response({
+            "access_token": credentials.token,
+            "expires_at": credentials.expiry.isoformat()
+            if credentials.expiry else None
+        })
+
+    except Exception:
+        return Response(
+            {"error": "Unable to generate Google access token."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
