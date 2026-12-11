@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import api from "./api";
 import AuthPage from "./AuthPage";
+import "./App.css";
 
 interface GoogleForm {
   form_id: string;
