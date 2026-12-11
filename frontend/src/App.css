@@ -626,12 +626,15 @@
   font-size: 18px;
   font-weight: 700;
 } */
- .brand-logo {
+
+.brand-logo {
   display: block;
-  width: 42px;
-  height: 34px;
+  width: 80px;
+  height: 80px;
   object-fit: contain;
+  flex-shrink: 0;
 }
+
 
 .logout-button,
 .secondary-button,
