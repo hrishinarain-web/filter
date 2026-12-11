@@ -615,7 +615,7 @@
   letter-spacing: -.45px;
 }
 
-.brand-mark {
+/* .brand-mark {
   width: 34px;
   height: 34px;
   display: grid;
@@ -625,6 +625,12 @@
   background: var(--rf-blue);
   font-size: 18px;
   font-weight: 700;
+} */
+ .brand-logo {
+  display: block;
+  width: 42px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .logout-button,

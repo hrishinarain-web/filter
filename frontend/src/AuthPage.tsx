@@ -2,6 +2,7 @@
 import { useState } from "react";
 import api from "./api";
 import "./AuthPage.css";
+import jdLogo from "./assets/jd_logo.png";
 
 interface AuthPageProps {
   onAuthenticated: () => void;
@@ -48,7 +49,10 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-brand">Resume Filter</div>
+        <div className="auth-brand">
+            <img className="auth-brand-logo" src={jdLogo} alt="" />
+            <span>Resume Filter</span>
+        </div>
 
         <h1>{isRegister ? "Create your account" : "Welcome back"}</h1>
 

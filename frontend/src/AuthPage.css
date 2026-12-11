@@ -178,7 +178,7 @@
   letter-spacing: -.35px;
 }
 
-.auth-brand::before {
+/* .auth-brand::before {
   content: "R";
   width: 32px;
   height: 32px;
@@ -189,6 +189,13 @@
   color: #fff;
   font-size: 17px;
   font-weight: 700;
+} */
+
+.auth-brand-logo {
+  display: block;
+  width: 40px;
+  height: 32px;
+  object-fit: contain;
 }
 
 .auth-card h1 {

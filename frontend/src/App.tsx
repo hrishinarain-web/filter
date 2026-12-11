@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import api from "./api";
 import AuthPage from "./AuthPage";
 import "./App.css";
+import jdLogo from "./assets/jd_logo.png";
 
 interface GoogleForm {
   form_id: string;
@@ -338,7 +339,7 @@ function Dashboard() {
       <header className="header">
         <div className="header-inner">
           <div className="brand">
-            <div className="brand-mark">R</div>
+            <img className="brand-logo" src={jdLogo} alt="" />
             <span>Resume Filter</span>
           </div>
 
