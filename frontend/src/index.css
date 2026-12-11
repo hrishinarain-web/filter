@@ -1,17 +1,22 @@
-
 :root {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #172033;
-  background: #f7f8fc;
+  font-family: Inter, "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202124;
+  background: #f8f9fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-weight: 400;
+  font-smooth: always;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -33,7 +38,6 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 #root {
@@ -49,6 +53,10 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(79, 70, 229, 0.2);
+  outline: 2px solid rgba(26,115,232,.35);
   outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(26,115,232,.16);
 }
