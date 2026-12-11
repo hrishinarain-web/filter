@@ -242,12 +242,24 @@ function Dashboard() {
     setRankingLoading(false);
   }
   };
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout/");
+      window.location.reload();
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
 
   return (
     <div className="app">
       <header className="header">
         <h1>Resume Filter</h1>
         <p>Manage your Google Forms and candidate applications.</p>
+
+        <button onClick={handleLogout}>
+          Logout
+        </button>
       </header>
 
       <main className="main">
