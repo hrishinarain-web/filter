@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "./api";
+import AuthPage from "./AuthPage";
 
 interface GoogleForm {
   form_id: string;
@@ -26,7 +27,7 @@ declare global {
   }
 }
 
-function App() {
+function Dashboard() {  
   const [forms, setForms] = useState<GoogleForm[]>([]);
   const [loading, setLoading] = useState(true);
   const [pickerLoading, setPickerLoading] = useState(false);
@@ -411,4 +412,36 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+
+  const checkAuthentication = async () => {
+    try {
+      await api.get("/auth/me/");
+      setAuthenticated(true);
+    } catch {
+      setAuthenticated(false);
+    }
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authResult = params.get("auth");
+
+    if (authResult) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    checkAuthentication();
+  }, []);
+
+  if (authenticated === null) {
+    return <p style={{ textAlign: "center", marginTop: "80px" }}>Checking session...</p>;
+  }
+
+  if (!authenticated) {
+    return <AuthPage onAuthenticated={() => setAuthenticated(true)} />;
+  }
+
+  return <Dashboard />;
+}

@@ -1,0 +1,143 @@
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #f7f8fc;
+  font-family: Arial, sans-serif;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: white;
+  border: 1px solid #e8eaf0;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(20, 30, 60, 0.07);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.auth-brand {
+  font-size: 19px;
+  font-weight: 700;
+  color: #273c75;
+  margin-bottom: 28px;
+}
+
+.auth-card h1 {
+  font-size: 27px;
+  margin: 0 0 10px;
+  color: #172033;
+  letter-spacing: -0.5px;
+}
+
+.auth-subtitle {
+  color: #697386;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.auth-card label {
+  display: block;
+  margin: 17px 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #344054;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9deea;
+  border-radius: 7px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #4169e1;
+  box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+}
+
+.google-button,
+.auth-submit {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.google-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #273142;
+  background: white;
+  border: 1px solid #d9deea;
+}
+
+.google-mark {
+  font-size: 19px;
+  font-weight: 700;
+  color: #4285f4;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 23px 0;
+  color: #98a1b2;
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e8eaf0;
+}
+
+.auth-submit {
+  margin-top: 22px;
+  color: white;
+  background: #273c75;
+  border: none;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  margin-top: 14px;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+.auth-switch {
+  margin-top: 24px;
+  text-align: center;
+  color: #697386;
+  font-size: 13px;
+}
+
+.auth-switch button {
+  border: none;
+  background: none;
+  color: #3156b3;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -254,6 +254,7 @@ def google_login_callback(request):
             )
 
         login(request, user)
+        get_token(request)
 
         return HttpResponseRedirect(success_url)
 
