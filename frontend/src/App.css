@@ -6,241 +6,493 @@
 }
 
 .header {
-  min-height: 76px;
-  padding: 16px max(5%, calc((100% - 1180px) / 2));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: #ffffff;
+  background: #fff;
   border-bottom: 1px solid #e9ebf2;
 }
 
-.header h1 {
-  margin: 0;
-  font-size: 23px;
+.header-inner {
+  width: min(1180px, 90%);
+  min-height: 72px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 20px;
   font-weight: 750;
-  letter-spacing: -0.7px;
-  color: #172033;
+  letter-spacing: -0.6px;
 }
 
-.header p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: #7b8497;
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #fff;
+  background: #4f46e5;
+  font-weight: 800;
 }
 
-.header button {
-  padding: 9px 17px;
-  border: 1px solid #e3e6ee;
+.logout-button,
+.secondary-button,
+.back-button {
+  border: 1px solid #e1e5ef;
   border-radius: 9px;
-  background: #ffffff;
+  background: #fff;
   color: #475168;
+  padding: 10px 15px;
   font-size: 13px;
-  font-weight: 600;
-  transition: 0.2s ease;
+  font-weight: 650;
+  cursor: pointer;
 }
 
-.header button:hover {
+.logout-button:hover,
+.secondary-button:hover,
+.back-button:hover {
   background: #f3f4f8;
 }
 
 .main {
   width: min(1180px, 90%);
   margin: 0 auto;
-  padding: 38px 0 64px;
+  padding: 42px 0 70px;
 }
 
-.section-header {
+.dashboard-intro,
+.workspace-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 38px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: #777f98;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.dashboard-intro h1,
+.workspace-heading h1 {
+  margin: 0;
+  color: #172033;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  font-weight: 750;
+}
+
+.dashboard-intro > div > p:last-child,
+.workspace-heading > div > p:last-child {
+  margin: 9px 0 0;
+  color: #7b8497;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.primary-button {
+  border: 1px solid #4f46e5;
+  border-radius: 9px;
+  padding: 12px 18px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.forms-section {
+  margin-top: 8px;
+}
+
+.section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 20px;
+  margin-bottom: 18px;
 }
 
-.section-header h2,
-.job-section h2,
-.candidate-results h2 {
+.section-heading h2 {
   margin: 0;
+  color: #202a3d;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.4px;
-  color: #172033;
 }
 
-.section-header > div {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.app button:not(.header button) {
-  border-radius: 9px;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.app button:not(:disabled):active {
-  transform: translateY(1px);
-}
-
-.section-header button,
-.form-card button,
-.job-section form button {
-  padding: 10px 16px;
-  border: 1px solid #4f46e5;
-  background: #4f46e5;
-  color: white;
+.section-heading p {
+  margin: 6px 0 0;
+  color: #858da0;
   font-size: 13px;
-  font-weight: 650;
-}
-
-.section-header button:hover,
-.form-card button:hover,
-.job-section form button:hover {
-  background: #4338ca;
-  border-color: #4338ca;
-}
-
-.section-header button:last-child {
-  color: #475168;
-  background: #ffffff;
-  border-color: #e3e6ee;
-}
-
-.section-header button:last-child:hover {
-  background: #f3f4f8;
 }
 
 .forms-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.form-card,
-.job-section,
-.candidate-card {
-  background: #ffffff;
-  border: 1px solid #e8eaf1;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.025);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
 }
 
 .form-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
   padding: 21px;
+  text-align: left;
+  border: 1px solid #e6e9f1;
+  border-radius: 13px;
+  background: #fff;
+  color: #172033;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.form-card:hover {
+  border-color: #c7c8ff;
+  box-shadow: 0 8px 22px rgba(36, 42, 75, 0.06);
+  transform: translateY(-2px);
+}
+
+.form-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.form-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .form-card h3 {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   font-size: 16px;
-  font-weight: 700;
-  color: #172033;
+  font-weight: 750;
+  color: #202a3d;
 }
 
 .form-card p {
-  margin: 7px 0;
-  color: #737d91;
+  margin: 0;
+  color: #818a9e;
+  font-size: 12px;
+}
+
+.open-form-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #4f46e5;
   font-size: 13px;
+  font-weight: 700;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 30px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef0f5;
+  color: #697386;
+  white-space: nowrap;
+}
+
+.status-active {
+  background: #eaf8f0;
+  color: #218653;
+}
+
+.status-inactive {
+  background: #fff2e8;
+  color: #b76a2d;
+}
+
+.history-section {
+  margin-top: 28px;
+  border-top: 1px solid #e7eaf1;
+}
+
+.history-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 19px 2px;
+  border: 0;
+  background: transparent;
+  color: #263149;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-toggle > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-toggle strong {
+  font-size: 14px;
+}
+
+.history-toggle small {
+  color: #858da0;
+  font-size: 12px;
+}
+
+.history-action {
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history-list {
+  padding-bottom: 10px;
+}
+
+.empty-state {
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px dashed #d8dce8;
+  border-radius: 14px;
+  background: #fff;
+  color: #7b8497;
+  font-size: 13px;
+}
+
+.empty-state h3 {
+  margin: 13px 0 7px;
+  color: #27334a;
+  font-size: 17px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0 auto 18px;
   line-height: 1.6;
 }
 
-.form-card button {
-  margin-top: 12px;
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  border-radius: 13px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font-size: 25px;
 }
 
-.job-section {
-  margin-top: 30px;
-  padding: 26px;
+.workspace {
+  width: 100%;
 }
 
-.job-section > h2 {
-  margin-bottom: 22px;
+.back-button {
+  margin-bottom: 30px;
 }
 
-.job-section form {
+.workspace-heading {
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+
+.workspace-heading .status-pill {
+  margin-top: 8px;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.workspace-card {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid #e6e9f1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.025);
+}
+
+.card-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 17px;
+  border-radius: 11px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.workspace-card h2 {
+  margin: 0 0 9px;
+  color: #202a3d;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.workspace-card > p {
+  margin: 0;
+  color: #818a9e;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.workspace-card .last-synced {
+  margin: 19px 0;
+  color: #68748a;
+  font-size: 12px;
+}
+
+.sync-feedback,
+.success-message {
+  margin-top: 15px;
+  padding: 12px 14px;
+  border: 1px solid #ccebd9;
+  border-radius: 9px;
+  background: #effaf3;
+  color: #24794c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ranking-card form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 850px;
+  gap: 17px;
+  margin-top: 22px;
 }
 
-.job-section form > div {
+.field {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.job-section label {
+.field label {
   color: #344057;
   font-size: 13px;
   font-weight: 650;
 }
 
-.job-section input,
-.job-section textarea,
-.job-section select {
+.field input,
+.field textarea {
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px 13px;
   border: 1px solid #dfe3ec;
   border-radius: 9px;
-  background: #ffffff;
+  background: #fff;
   color: #172033;
-  font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 13px;
 }
 
-.job-section input::placeholder,
-.job-section textarea::placeholder {
+.field input::placeholder,
+.field textarea::placeholder {
   color: #a0a7b5;
 }
 
-.job-section input:focus,
-.job-section textarea:focus,
-.job-section select:focus {
+.field input:focus,
+.field textarea:focus {
   outline: none;
   border-color: #6366f1;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
-.job-section textarea {
+.field textarea {
+  min-height: 155px;
   resize: vertical;
-  min-height: 150px;
   line-height: 1.6;
 }
 
-.job-section form button {
+.rank-button {
   align-self: flex-start;
-  padding: 12px 20px;
 }
 
-.candidate-results {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid #edf0f5;
+.results-section {
+  margin-top: 30px;
+  padding: 25px;
+  border: 1px solid #e6e9f1;
+  border-radius: 14px;
+  background: #fff;
 }
 
-.candidate-results h2 {
-  margin-bottom: 16px;
+.candidate-table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
-.candidate-card {
-  padding: 18px 20px;
-  margin-bottom: 12px;
-  box-shadow: none;
-}
-
-.candidate-card h3 {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #27334a;
-}
-
-.candidate-card p {
-  margin: 6px 0;
-  color: #737d91;
+.candidate-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
   font-size: 13px;
+}
+
+.candidate-table th {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e9ebf2;
+  color: #7b8497;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.candidate-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #f0f1f5;
+  color: #4a556b;
+}
+
+.candidate-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rank-number {
+  color: #4f46e5;
+  font-weight: 750;
+}
+
+.score-cell {
+  font-weight: 700;
+  color: #263149 !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .error {
@@ -251,47 +503,59 @@
   background: #fef2f2;
   color: #b91c1c;
   font-size: 13px;
+  line-height: 1.5;
 }
 
-.app main > p {
-  margin: 14px 0;
-  color: #68748a;
-  font-size: 13px;
+@media (max-width: 800px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
-  .header {
-    align-items: flex-start;
-    padding: 16px 5%;
+  .header-inner {
+    min-height: 66px;
   }
 
-  .header h1 {
-    font-size: 20px;
+  .brand {
+    font-size: 18px;
   }
 
   .main {
     width: 90%;
-    padding-top: 26px;
+    padding-top: 28px;
   }
 
-  .section-header {
+  .dashboard-intro,
+  .workspace-heading {
     align-items: flex-start;
     flex-direction: column;
+    margin-bottom: 27px;
   }
 
-  .section-header > div {
+  .dashboard-intro h1,
+  .workspace-heading h1 {
+    font-size: 26px;
+  }
+
+  .dashboard-intro > .primary-button {
     width: 100%;
   }
 
-  .section-header button {
-    flex: 1;
+  .forms-list {
+    grid-template-columns: 1fr;
   }
 
-  .job-section {
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .workspace-card,
+  .results-section {
     padding: 19px;
   }
 
-  .job-section form button {
+  .rank-button {
     width: 100%;
   }
 }

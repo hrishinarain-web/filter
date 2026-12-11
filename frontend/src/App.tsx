@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 import api from "./api";
 import AuthPage from "./AuthPage";
@@ -11,7 +12,6 @@ interface GoogleForm {
   sync_status: string;
   last_synced_at: string | null;
 }
-
 
 interface Candidate {
   candidate_id: number;
@@ -28,12 +28,15 @@ declare global {
   }
 }
 
-function Dashboard() {  
+function Dashboard() {
   const [forms, setForms] = useState<GoogleForm[]>([]);
   const [loading, setLoading] = useState(true);
   const [pickerLoading, setPickerLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [selectedFormId, setSelectedFormId] = useState("");
 
   const [syncingForms, setSyncingForms] = useState<Set<string>>(
     new Set()
@@ -41,13 +44,31 @@ function Dashboard() {
   const [syncMessages, setSyncMessages] = useState<
     Record<string, string>
   >({});
+
   const [jobTitle, setJobTitle] = useState("");
   const [jobDescription, setJobDescription] = useState("");
-  const [selectedFormId, setSelectedFormId] = useState("");
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [jobMessage, setJobMessage] = useState("");
+
+  const selectedForm = forms.find(
+    (form) => form.form_id === selectedFormId
+  );
+
+  const sortedForms = [...forms].sort((a, b) => {
+    const dateA = a.last_synced_at
+      ? new Date(a.last_synced_at).getTime()
+      : 0;
+    const dateB = b.last_synced_at
+      ? new Date(b.last_synced_at).getTime()
+      : 0;
+
+    return dateB - dateA;
+  });
+
+  const recentForms = sortedForms.slice(0, 2);
+  const historyForms = sortedForms.slice(2);
 
   const fetchForms = async () => {
     try {
@@ -55,7 +76,7 @@ function Dashboard() {
       setError("");
 
       const response = await api.get("/integrations/google/forms/");
-      setForms(response.data.forms);
+      setForms(response.data.forms || []);
     } catch (err) {
       console.error("Failed to fetch Google Forms:", err);
       setError("Unable to load Google Forms. Please check your connection.");
@@ -81,13 +102,11 @@ function Dashboard() {
         throw new Error("Google Picker configuration is missing.");
       }
 
-      // Get a fresh Google access token from Django.
       const tokenResponse = await api.get(
         "/integrations/google/picker/token/"
       );
       const accessToken = tokenResponse.data.access_token;
 
-      // Load Google API script if it isn't already loaded.
       if (!window.gapi) {
         await new Promise<void>((resolve, reject) => {
           const script = document.createElement("script");
@@ -101,7 +120,6 @@ function Dashboard() {
         });
       }
 
-      // Load the Google Picker module.
       await new Promise<void>((resolve) => {
         window.gapi.load("picker", {
           callback: resolve,
@@ -127,9 +145,9 @@ function Dashboard() {
             return;
           }
 
-          const selectedForm = data.docs?.[0];
+          const selectedGoogleForm = data.docs?.[0];
 
-          if (!selectedForm?.id) {
+          if (!selectedGoogleForm?.id) {
             setError("Could not identify the selected Google Form.");
             return;
           }
@@ -138,14 +156,14 @@ function Dashboard() {
             setPickerLoading(true);
 
             const googleFormUrl =
-              `https://docs.google.com/forms/d/${selectedForm.id}/edit`;
+              `https://docs.google.com/forms/d/${selectedGoogleForm.id}/edit`;
 
             await api.post("/integrations/google/forms/register/", {
               google_form_url: googleFormUrl,
             });
 
             setMessage(
-              `"${selectedForm.name}" was registered successfully.`
+              `"${selectedGoogleForm.name}" was registered successfully.`
             );
 
             await fetchForms();
@@ -173,7 +191,24 @@ function Dashboard() {
     }
   };
 
-  // Synchronize responses from a specific Google Form.
+  const openWorkspace = (formId: string) => {
+    setSelectedFormId(formId);
+    setJobTitle("");
+    setJobDescription("");
+    setCandidates([]);
+    setJobMessage("");
+    setRankingError("");
+    setError("");
+  };
+
+  const closeWorkspace = () => {
+    setSelectedFormId("");
+    setCandidates([]);
+    setJobMessage("");
+    setRankingError("");
+    setError("");
+  };
+
   const syncForm = async (formId: string) => {
     try {
       setSyncingForms((prev) => new Set(prev).add(formId));
@@ -191,7 +226,11 @@ function Dashboard() {
 
       setSyncMessages((prev) => ({
         ...prev,
-        [formId]: `Sync completed! ${stats.responses_seen} responses checked, ${stats.candidates_created} new candidates created, ${stats.resumes_processed} resumes processed, ${stats.resumes_skipped} skipped.`,
+        [formId]:
+          `Sync completed! ${stats.responses_seen} responses checked, ` +
+          `${stats.candidates_created} new candidates created, ` +
+          `${stats.resumes_processed} resumes processed, ` +
+          `${stats.resumes_skipped} skipped.`,
       }));
 
       await fetchForms();
@@ -213,36 +252,40 @@ function Dashboard() {
       });
     }
   };
+
   const rankCandidates = async (event: React.FormEvent) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  try {
-    setRankingLoading(true);
-    setRankingError("");
-    setJobMessage("");
-    setCandidates([]);
+    if (!selectedForm) return;
 
-    const response = await api.post("/jobs/", {
-      title: jobTitle,
-      job_description: jobDescription,
-      form_id: selectedFormId,
-    });
+    try {
+      setRankingLoading(true);
+      setRankingError("");
+      setJobMessage("");
+      setCandidates([]);
 
-    setCandidates(response.data.candidates);
-    setJobMessage(
-      `Found ${response.data.total_candidates} relevant candidates.`
-    );
-  } catch (err: any) {
-    console.error("Candidate ranking failed:", err);
-    setRankingError(
-      err.response?.data?.error ||
-        err.response?.data?.detail ||
-        "Unable to rank candidates. Please try again."
-    );
-  } finally {
-    setRankingLoading(false);
-  }
+      const response = await api.post("/jobs/", {
+        title: jobTitle,
+        job_description: jobDescription,
+        form_id: selectedForm.form_id,
+      });
+
+      setCandidates(response.data.candidates || []);
+      setJobMessage(
+        `Found ${response.data.total_candidates} relevant candidates.`
+      );
+    } catch (err: any) {
+      console.error("Candidate ranking failed:", err);
+      setRankingError(
+        err.response?.data?.error ||
+          err.response?.data?.detail ||
+          "Unable to rank candidates. Please try again."
+      );
+    } finally {
+      setRankingLoading(false);
+    }
   };
+
   const handleLogout = async () => {
     try {
       await api.post("/auth/logout/");
@@ -252,174 +295,312 @@ function Dashboard() {
     }
   };
 
+  const renderFormCard = (form: GoogleForm) => (
+    <button
+      type="button"
+      className="form-card"
+      key={form.form_id}
+      onClick={() => openWorkspace(form.form_id)}
+    >
+      <div className="form-card-top">
+        <div className="form-icon">G</div>
+        <span
+          className={`status-pill ${
+            form.is_active ? "status-active" : "status-inactive"
+          }`}
+        >
+          {form.sync_status || "Registered"}
+        </span>
+      </div>
+
+      <h3>{form.title}</h3>
+
+      <p>
+        {form.last_synced_at
+          ? `Last synced ${new Date(form.last_synced_at).toLocaleString()}`
+          : "Not synced yet"}
+      </p>
+
+      <span className="open-form-link">Open workspace →</span>
+    </button>
+  );
+
   return (
     <div className="app">
       <header className="header">
-        <h1>Resume Filter</h1>
-        <p>Manage your Google Forms and candidate applications.</p>
+        <div className="header-inner">
+          <div className="brand">
+            <div className="brand-mark">R</div>
+            <span>Resume Filter</span>
+          </div>
 
-        <button onClick={handleLogout}>
-          Logout
-        </button>
+          <button className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </header>
 
       <main className="main">
-        <div className="section-header">
-          <h2>Connected Google Forms</h2>
+        {!selectedForm ? (
+          <>
+            <section className="dashboard-intro">
+              <div>
+                <p className="eyebrow">WORKSPACE</p>
+                <h1>Your applications</h1>
+                <p>
+                  Manage your Google Forms and find the right candidates
+                  for your roles.
+                </p>
+              </div>
 
-          <div>
-            <button
-              onClick={openGooglePicker}
-              disabled={pickerLoading}
-            >
-              {pickerLoading ? "Please wait..." : "Select Google Form"}
-            </button>
+              <button
+                className="primary-button"
+                onClick={openGooglePicker}
+                disabled={pickerLoading}
+              >
+                {pickerLoading ? "Opening Google Picker..." : "+ Connect a form"}
+              </button>
+            </section>
 
-            <button onClick={fetchForms} disabled={loading}>
-              Refresh
-            </button>
-          </div>
-        </div>
+            {message && <div className="success-message">{message}</div>}
+            {error && <div className="error">{error}</div>}
 
-        {message && <p>{message}</p>}
-        {loading && <p>Loading forms...</p>}
-        {error && <p className="error">{error}</p>}
-
-        {!loading && !error && forms.length === 0 && (
-          <p>No Google Forms registered yet.</p>
-        )}
-
-        {!loading && forms.length > 0 && (
-          <div className="forms-list">
-            {forms.map((form) => (
-              <div className="form-card" key={form.form_id}>
+            <section className="forms-section">
+              <div className="section-heading">
                 <div>
-                  <h3>{form.title}</h3>
+                  <h2>Your forms</h2>
+                  <p>Open a form to sync applications or rank candidates.</p>
+                </div>
 
-                  <p>Status: {form.sync_status}</p>
+                <button
+                  className="secondary-button"
+                  onClick={fetchForms}
+                  disabled={loading}
+                >
+                  {loading ? "Refreshing..." : "Refresh"}
+                </button>
+              </div>
 
+              {loading ? (
+                <div className="empty-state">Loading your forms...</div>
+              ) : forms.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon">+</div>
+                  <h3>No forms connected yet</h3>
                   <p>
-                    Last synced:{" "}
-                    {form.last_synced_at
-                      ? new Date(form.last_synced_at).toLocaleString()
-                      : "Never"}
+                    Connect a Google Form to start syncing applications
+                    and finding matching candidates.
                   </p>
+                  <button
+                    className="primary-button"
+                    onClick={openGooglePicker}
+                    disabled={pickerLoading}
+                  >
+                    Connect your first form
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="forms-list">
+                    {recentForms.map(renderFormCard)}
+                  </div>
+
+                  {historyForms.length > 0 && (
+                    <section className="history-section">
+                      <button
+                        className="history-toggle"
+                        onClick={() => setHistoryExpanded(!historyExpanded)}
+                        aria-expanded={historyExpanded}
+                      >
+                        <span>
+                          <strong>History</strong>
+                          <small>
+                            {historyForms.length} older{" "}
+                            {historyForms.length === 1 ? "form" : "forms"}
+                          </small>
+                        </span>
+                        <span className="history-action">
+                          {historyExpanded ? "Show less ↑" : "Show more ↓"}
+                        </span>
+                      </button>
+
+                      {historyExpanded && (
+                        <div className="forms-list history-list">
+                          {historyForms.map(renderFormCard)}
+                        </div>
+                      )}
+                    </section>
+                  )}
+                </>
+              )}
+            </section>
+          </>
+        ) : (
+          <section className="workspace">
+            <button
+              className="back-button"
+              onClick={closeWorkspace}
+            >
+              ← Back to forms
+            </button>
+
+            <div className="workspace-heading">
+              <div>
+                <p className="eyebrow">FORM WORKSPACE</p>
+                <h1>{selectedForm.title}</h1>
+                <p>
+                  Manage applications collected through this Google Form.
+                </p>
+              </div>
+
+              <span
+                className={`status-pill ${
+                  selectedForm.is_active
+                    ? "status-active"
+                    : "status-inactive"
+                }`}
+              >
+                {selectedForm.sync_status || "Registered"}
+              </span>
+            </div>
+
+            <div className="workspace-grid">
+              <section className="workspace-card sync-card">
+                <div className="card-icon">↻</div>
+                <h2>Synchronize applications</h2>
+                <p>
+                  Fetch the latest responses and process newly submitted
+                  resumes from this form.
+                </p>
+
+                <p className="last-synced">
+                  Last synced:{" "}
+                  {selectedForm.last_synced_at
+                    ? new Date(selectedForm.last_synced_at).toLocaleString()
+                    : "Never"}
+                </p>
+
+                <button
+                  className="secondary-button"
+                  onClick={() => syncForm(selectedForm.form_id)}
+                  disabled={
+                    syncingForms.has(selectedForm.form_id) ||
+                    !selectedForm.is_active
+                  }
+                >
+                  {syncingForms.has(selectedForm.form_id)
+                    ? "Synchronizing..."
+                    : "Sync applications"}
+                </button>
+
+                {syncMessages[selectedForm.form_id] && (
+                  <div className="sync-feedback">
+                    {syncMessages[selectedForm.form_id]}
+                  </div>
+                )}
+              </section>
+
+              <section className="workspace-card ranking-card">
+                <div className="card-icon">✦</div>
+                <h2>Find matching candidates</h2>
+                <p>
+                  Add a job description to rank candidates submitted
+                  through this form.
+                </p>
+
+                <form onSubmit={rankCandidates}>
+                  <div className="field">
+                    <label htmlFor="job-title">Job title</label>
+                    <input
+                      id="job-title"
+                      type="text"
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder="e.g. Backend Engineer"
+                      required
+                    />
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="job-description">
+                      Job description
+                    </label>
+                    <textarea
+                      id="job-description"
+                      value={jobDescription}
+                      onChange={(e) => setJobDescription(e.target.value)}
+                      placeholder="Describe the role, required skills, experience, and qualifications..."
+                      rows={7}
+                      required
+                    />
+                  </div>
 
                   <button
-                    onClick={() => syncForm(form.form_id)}
-                    disabled={
-                      syncingForms.has(form.form_id) ||
-                      !form.is_active
-                    }
+                    className="primary-button rank-button"
+                    type="submit"
+                    disabled={rankingLoading || !selectedForm.is_active}
                   >
-                    {syncingForms.has(form.form_id)
-                      ? "Syncing..."
-                      : "Sync Now"}
+                    {rankingLoading
+                      ? "Finding candidates..."
+                      : "Find Top 100 Candidates"}
                   </button>
+                </form>
 
-                  {syncMessages[form.form_id] && (
-                    <p>{syncMessages[form.form_id]}</p>
-                  )}
+                {jobMessage && (
+                  <div className="success-message">{jobMessage}</div>
+                )}
+                {rankingError && (
+                  <div className="error">{rankingError}</div>
+                )}
+              </section>
+            </div>
+
+            {candidates.length > 0 && (
+              <section className="results-section">
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">RANKING RESULTS</p>
+                    <h2>Matching candidates</h2>
+                    <p>{jobMessage}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+
+                <div className="candidate-table-wrap">
+                  <table className="candidate-table">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Relevance score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {candidates.map((candidate, index) => (
+                        <tr key={candidate.candidate_id}>
+                          <td>
+                            <span className="rank-number">
+                              #{index + 1}
+                            </span>
+                          </td>
+                          <td>
+                            {candidate.name || "Unnamed Candidate"}
+                          </td>
+                          <td>{candidate.email || "—"}</td>
+                          <td>{candidate.phone || "—"}</td>
+                          <td className="score-cell">
+                            {Number(candidate.relevance_score).toFixed(4)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+          </section>
         )}
-
-        {/* Job Description and Candidate Ranking */}
-        <section className="job-section">
-          <h2>Find Matching Candidates</h2>
-
-          <form onSubmit={rankCandidates}>
-            <div>
-              <label>Select Google Form</label>
-              <select
-                value={selectedFormId}
-                onChange={(e) => setSelectedFormId(e.target.value)}
-                required
-              >
-                <option value="">Choose a Google Form</option>
-                {forms
-                  .filter((form) => form.is_active)
-                  .map((form) => (
-                    <option
-                      key={form.form_id}
-                      value={form.form_id}
-                    >
-                      {form.title}
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div>
-              <label>Job Title</label>
-              <input
-                type="text"
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="e.g. Backend Engineer"
-                required
-              />
-            </div>
-
-            <div>
-              <label>Job Description</label>
-              <textarea
-                value={jobDescription}
-                onChange={(e) => setJobDescription(e.target.value)}
-                placeholder="Enter the job description and required skills..."
-                rows={7}
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={rankingLoading || !selectedFormId}
-            >
-              {rankingLoading
-                ? "Finding Candidates..."
-                : "Find Top 100 Candidates"}
-            </button>
-          </form>
-
-          {jobMessage && <p>{jobMessage}</p>}
-          {rankingError && (
-            <p className="error">{rankingError}</p>
-          )}
-
-          {candidates.length > 0 && (
-            <div className="candidate-results">
-              <h2>Ranked Candidates</h2>
-
-              {candidates.map((candidate, index) => (
-                <div
-                  className="candidate-card"
-                  key={candidate.candidate_id}
-                >
-                  <h3>
-                    #{index + 1}{" "}
-                    {candidate.name || "Unnamed Candidate"}
-                  </h3>
-
-                  <p>
-                    Candidate ID: {candidate.candidate_id}
-                  </p>
-
-                  <p>Email: {candidate.email || "Not available"}</p>
-                  <p>Phone: {candidate.phone || "Not available"}</p>
-
-                  <p>
-                    Relevance Score:{" "}
-                    {candidate.relevance_score.toFixed(4)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
       </main>
     </div>
   );
@@ -449,7 +630,11 @@ export default function App() {
   }, []);
 
   if (authenticated === null) {
-    return <p style={{ textAlign: "center", marginTop: "80px" }}>Checking session...</p>;
+    return (
+      <p style={{ textAlign: "center", marginTop: "80px" }}>
+        Checking session...
+      </p>
+    );
   }
 
   if (!authenticated) {
