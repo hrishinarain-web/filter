@@ -11,6 +11,7 @@ interface GoogleForm {
   is_active: boolean;
   sync_status: string;
   last_synced_at: string | null;
+  created_at: string;
 }
 
 interface Candidate {
@@ -56,15 +57,22 @@ function Dashboard() {
     (form) => form.form_id === selectedFormId
   );
 
-  const sortedForms = [...forms].sort((a, b) => {
-    const dateA = a.last_synced_at
-      ? new Date(a.last_synced_at).getTime()
-      : 0;
-    const dateB = b.last_synced_at
-      ? new Date(b.last_synced_at).getTime()
-      : 0;
+  // const sortedForms = [...forms].sort((a, b) => {
+  //   const dateA = a.last_synced_at
+  //     ? new Date(a.last_synced_at).getTime()
+  //     : 0;
+  //   const dateB = b.last_synced_at
+  //     ? new Date(b.last_synced_at).getTime()
+  //     : 0;
 
-    return dateB - dateA;
+  //   return dateB - dateA;
+  // });
+
+  const sortedForms = [...forms].sort((a, b) => {
+    return (
+      new Date(b.created_at).getTime() -
+      new Date(a.created_at).getTime()
+    );
   });
 
   const recentForms = sortedForms.slice(0, 2);
