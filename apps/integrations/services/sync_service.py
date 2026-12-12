@@ -196,16 +196,22 @@ def sync_form_responses(form_source):
 
     form_source.sync_status = form_source.SyncStatus.SYNCING
     form_source.last_sync_error = None
-    form_source.save(
-        update_fields=["sync_status", "last_sync_error", "updated_at"]
-    )
+    form_source.sync_total = 0
+    form_source.sync_processed = 0
+    form_source.sync_skipped = 0
+    form_source.sync_stage = "FETCHING_RESPONSES"
 
-    stats = {
-        "responses_seen": 0,
-        "candidates_created": 0,
-        "resumes_processed": 0,
-        "resumes_skipped": 0,
-    }
+    form_source.save(
+        update_fields=[
+            "sync_status",
+            "last_sync_error",
+            "sync_total",
+            "sync_processed",
+            "sync_skipped",
+            "sync_stage",
+            "updated_at",
+        ]
+    )
 
     try:
         for response in fetch_form_responses(form_source):
@@ -261,6 +267,19 @@ def sync_form_responses(form_source):
                             resume.file.delete(save=True)
 
                         stats["resumes_skipped"] += 1
+
+                        form_source.sync_processed += 1
+                        form_source.sync_skipped += 1
+                        form_source.sync_stage = "PROCESSING_RESUMES"
+
+                        form_source.save(
+                            update_fields=[
+                                "sync_processed",
+                                "sync_skipped",
+                                "sync_stage",
+                                "updated_at",
+                            ]
+                        )
                         continue
 
                     # An earlier attempt may have failed during processing.
@@ -330,9 +349,21 @@ def sync_form_responses(form_source):
 
                 stats["resumes_processed"] += 1
 
+                form_source.sync_processed += 1
+                form_source.sync_stage = "PROCESSING_RESUMES"
+
+                form_source.save(
+                    update_fields=[
+                        "sync_processed",
+                        "sync_stage",
+                        "updated_at",
+                    ]
+                )
+
         form_source.sync_status = form_source.SyncStatus.COMPLETED
         form_source.last_synced_at = timezone.now()
         form_source.last_sync_error = None
+        form_source.sync_stage = "COMPLETED"
 
         form_source.save(
             update_fields=[
@@ -348,6 +379,7 @@ def sync_form_responses(form_source):
     except Exception as exc:
         form_source.sync_status = form_source.SyncStatus.FAILED
         form_source.last_sync_error = str(exc)
+        form_source.sync_stage = "FAILED"
 
         form_source.save(
             update_fields=[

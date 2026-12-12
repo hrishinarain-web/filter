@@ -310,6 +310,35 @@ def sync_google_form(request, form_id):
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def google_form_sync_progress(request, form_id):
+    """
+    Return the current synchronization progress for a Google Form.
+    """
+
+    form_source = FormSource.objects.filter(
+        id=form_id,
+        integration__user=request.user,
+    ).first()
+
+    if not form_source:
+        return Response(
+            {"error": "Google Form not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    return Response({
+        "form_id": str(form_source.id),
+        "sync_status": form_source.sync_status,
+        "sync_stage": form_source.sync_stage,
+        "sync_total": form_source.sync_total,
+        "sync_processed": form_source.sync_processed,
+        "sync_skipped": form_source.sync_skipped,
+        "sync_error": form_source.last_sync_error,
+    })
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_google_forms(request):

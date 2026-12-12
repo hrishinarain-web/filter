@@ -33,6 +33,11 @@ urlpatterns = [
         views.google_picker_token,
         name="google-picker-token"
     ),
+    path(
+        "google/forms/<uuid:form_id>/progress/",
+        views.google_form_sync_progress,
+        name="google-form-sync-progress",
+    ),
 
 
 ]

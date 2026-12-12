@@ -81,6 +81,10 @@ class FormSource(models.Model):
         choices=SyncStatus.choices,
         default=SyncStatus.PENDING
     )
+    sync_total = models.PositiveIntegerField(default=0)
+    sync_processed = models.PositiveIntegerField(default=0)
+    sync_skipped = models.PositiveIntegerField(default=0)
+    sync_stage = models.CharField(max_length=50, blank=True, default="")
 
     last_synced_at = models.DateTimeField(
         null=True,
