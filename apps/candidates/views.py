@@ -40,8 +40,8 @@ def list_form_candidates(request, form_id):
 
         for resume in candidate.resumes.all():
             resumes.append({
-                "id": resume.id,
-                "file_name": resume.file.name.split("/")[-1],
+                "id": resume.id, 
+                "file_name": "Resume PDF",
                 "created_at": resume.created_at,
                 "google_drive_file_id": resume.google_drive_file_id,
                 "chunks_count": resume.chunks.count(),
@@ -102,7 +102,7 @@ def candidate_details(request, form_id, candidate_id):
         for resume in candidate.resumes.all():
             resumes.append({
                 "id": resume.id,
-                "file_name": resume.file.name.split("/")[-1],
+                "file_name": "Resume PDF",
                 "google_drive_file_id": resume.google_drive_file_id,
             })
 
