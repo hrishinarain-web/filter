@@ -23,6 +23,40 @@ interface Candidate {
   relevance_score: number;
 }
 
+
+interface CandidateAnswer {
+  questionId?: string;
+  textAnswers?: {
+    answers?: { value: string }[];
+  };
+  fileUploadAnswers?: {
+    answers?: {
+      fileId: string;
+      fileName?: string;
+      mimeType?: string;
+    }[];
+  };
+}
+
+interface CandidateDetails {
+  candidate: Candidate;
+  form_title: string;
+  response: {
+    responseId?: string;
+    createTime?: string;
+    lastSubmittedTime?: string;
+    respondentEmail?: string;
+    answers?: Record<string, CandidateAnswer>;
+  };
+  question_titles: Record<string, string>;
+  resumes: {
+    id: number;
+    file_name: string;
+    google_drive_file_id: string | null;
+  }[];
+}
+
+
 declare global {
   interface Window {
     gapi: any;
@@ -52,6 +86,14 @@ function Dashboard() {
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [selectedCandidate, setSelectedCandidate] =
+   useState<CandidateDetails | null>(null);
+
+  const [candidateDetailLoading, setCandidateDetailLoading] =
+    useState(false);
+
+  const [candidateDetailError, setCandidateDetailError] =
+    useState("");
   const [jobMessage, setJobMessage] = useState("");
 
   const selectedForm = forms.find(
@@ -294,6 +336,33 @@ function Dashboard() {
       setRankingLoading(false);
     }
   };
+
+
+const openCandidateDetails = async (candidateId: number) => {
+  if (!selectedForm) return;
+
+  try {
+    setCandidateDetailLoading(true);
+    setCandidateDetailError("");
+    setSelectedCandidate(null);
+
+    const response = await api.get(
+      `/forms/${selectedForm.form_id}/candidates/${candidateId}/`
+    );
+
+    setSelectedCandidate(response.data);
+  } catch (err: any) {
+    console.error("Unable to load candidate details:", err);
+
+    setCandidateDetailError(
+      err.response?.data?.error ||
+      "Unable to load candidate details."
+    );
+  } finally {
+    setCandidateDetailLoading(false);
+  }
+};
+
 
   const handleLogout = async () => {
     try {
@@ -587,7 +656,18 @@ function Dashboard() {
                     </thead>
                     <tbody>
                       {candidates.map((candidate, index) => (
-                        <tr key={candidate.candidate_id}>
+                        <tr
+                          key={candidate.candidate_id}
+                          className="clickable-candidate"
+                          onClick={() => openCandidateDetails(candidate.candidate_id)}
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              openCandidateDetails(candidate.candidate_id);
+                            }
+                          }}
+                        >
                           <td>
                             <span className="rank-number">
                               #{index + 1}
@@ -606,6 +686,141 @@ function Dashboard() {
                     </tbody>
                   </table>
                 </div>
+
+                {candidateDetailLoading && (
+                  <div className="candidate-detail-loading">
+                    Loading original application response...
+                  </div>
+                )}
+
+                {candidateDetailError && (
+                  <div className="error">{candidateDetailError}</div>
+                )}
+
+                {selectedCandidate && (
+                  <section className="candidate-details">
+                    <div className="candidate-details-heading">
+                      <div>
+                        <p className="eyebrow">APPLICATION DETAILS</p>
+                        <h2>
+                          {selectedCandidate.candidate.name || "Unnamed Candidate"}
+                        </h2>
+                        <p>{selectedCandidate.form_title}</p>
+                      </div>
+
+                      <button
+                        className="secondary-button"
+                        onClick={() => setSelectedCandidate(null)}
+                      >
+                        Close details
+                      </button>
+                    </div>
+
+                    <div className="candidate-info-grid">
+                      <div className="detail-card">
+                        <span>Email</span>
+                        <strong>
+                          {selectedCandidate.candidate.email || "Not provided"}
+                        </strong>
+                      </div>
+
+                      <div className="detail-card">
+                        <span>Phone</span>
+                        <strong>
+                          {selectedCandidate.candidate.phone || "Not provided"}
+                        </strong>
+                      </div>
+
+                      <div className="detail-card">
+                        <span>Submitted</span>
+                        <strong>
+                          {selectedCandidate.response.lastSubmittedTime
+                            ? new Date(
+                                selectedCandidate.response.lastSubmittedTime
+                              ).toLocaleString()
+                            : "Unavailable"}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <h3 className="details-section-title">
+                      Original Google Form response
+                    </h3>
+
+                    <div className="answers-list">
+                      {Object.entries(
+                        selectedCandidate.response.answers || {}
+                      ).map(([questionId, answer]) => {
+                        const question =
+                          selectedCandidate.question_titles[questionId] ||
+                          `Question ${questionId}`;
+
+                        const textAnswers =
+                          answer.textAnswers?.answers || [];
+
+                        const fileAnswers =
+                          answer.fileUploadAnswers?.answers || [];
+
+                        return (
+                          <div className="answer-card" key={questionId}>
+                            <h4>{question}</h4>
+
+                            {textAnswers.map((item, index) => (
+                              <p key={index}>{item.value}</p>
+                            ))}
+
+                            {fileAnswers.map((file, index) => (
+                              <p key={index}>
+                                <a
+                                  href={`https://drive.google.com/open?id=${encodeURIComponent(file.fileId)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(event) => event.stopPropagation()}
+                                >
+                                  {file.fileName || "Open uploaded file"} ↗
+                                </a>
+                              </p>
+                            ))}
+
+                            {textAnswers.length === 0 &&
+                              fileAnswers.length === 0 && (
+                                <p>No answer provided.</p>
+                              )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <h3 className="details-section-title">
+                      Uploaded resumes
+                    </h3>
+
+                    {selectedCandidate.resumes.length > 0 ? (
+                      <div className="answers-list">
+                        {selectedCandidate.resumes.map((resume) => (
+                          <div className="answer-card" key={resume.id}>
+                            <p>
+                              <strong>{resume.file_name}</strong>
+                            </p>
+
+                            {resume.google_drive_file_id && (
+                              <a
+                                href={`https://drive.google.com/open?id=${encodeURIComponent(resume.google_drive_file_id)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Open in Google Drive ↗
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p>No uploaded resumes found.</p>
+                    )}
+                  </section>
+                )}
+
               </section>
             )}
           </section>

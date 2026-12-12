@@ -94,3 +94,76 @@ def fetch_form_metadata(integration, google_form_id):
         "google_form_id": file_metadata["id"],
         "title": file_metadata["name"],
     }
+
+
+
+def fetch_form_response_details(form_source, response_id):
+    """
+    Fetch the complete original Google Form response and
+    dynamically map question IDs to their titles.
+    """
+    integration = form_source.integration
+
+    if not integration.is_active:
+        raise ValueError("Google integration is inactive.")
+
+    if not integration.refresh_token_encrypted:
+        raise ValueError("Google refresh token is missing.")
+
+    credentials = refresh_google_access_token(
+        integration.refresh_token_encrypted
+    )
+
+    forms_service = build(
+        "forms",
+        "v1",
+        credentials=credentials,
+        cache_discovery=False,
+    )
+
+    # Fetch the original response.
+    response = forms_service.forms().responses().get(
+        formId=form_source.google_form_id,
+        responseId=response_id,
+    ).execute()
+
+    # Fetch the form structure to obtain question titles.
+    form = forms_service.forms().get(
+        formId=form_source.google_form_id,
+    ).execute()
+
+    question_titles = {}
+
+    for item in form.get("items", []):
+        title = item.get("title", "Untitled question")
+
+        # Normal questions
+        question = (
+            item.get("questionItem", {})
+            .get("question", {})
+        )
+
+        question_id = question.get("questionId")
+
+        if question_id:
+            question_titles[question_id] = title
+
+        # Questions inside a question group
+        group_questions = (
+            item.get("questionGroupItem", {})
+            .get("questions", [])
+        )
+
+        for index, group_question in enumerate(group_questions, start=1):
+            group_question_id = group_question.get("questionId")
+
+            if group_question_id:
+                question_titles[group_question_id] = (
+                    f"{title} — Question {index}"
+                )
+
+    return {
+        "form_title": form.get("info", {}).get("title", form_source.title),
+        "response": response,
+        "question_titles": question_titles,
+    }

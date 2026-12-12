@@ -1220,3 +1220,140 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+
+.clickable-candidate {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.clickable-candidate:hover {
+  background: #e8f0fe !important;
+}
+
+.clickable-candidate:focus-visible {
+  outline: 2px solid var(--rf-blue);
+  outline-offset: -2px;
+}
+
+.candidate-detail-loading {
+  margin-top: 22px;
+  padding: 28px;
+  text-align: center;
+  color: var(--rf-muted);
+  border: 1px solid var(--rf-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.candidate-details {
+  margin-top: 24px;
+  padding: 25px;
+  border: 1px solid var(--rf-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.candidate-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.candidate-details-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.candidate-details-heading p:last-child {
+  color: var(--rf-muted);
+  font-size: 13px;
+}
+
+.candidate-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.detail-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--rf-border-soft);
+  border-radius: 8px;
+}
+
+.detail-card span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--rf-muted);
+  font-size: 12px;
+}
+
+.detail-card strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.details-section-title {
+  margin: 26px 0 14px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.answers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.answer-card {
+  padding: 16px;
+  border: 1px solid var(--rf-border-soft);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.answer-card h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.answer-card p {
+  margin: 5px 0;
+  color: var(--rf-muted);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.answer-card a {
+  color: var(--rf-blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.answer-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .candidate-details {
+    padding: 17px;
+  }
+
+  .candidate-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-details-heading {
+    flex-direction: column;
+  }
+}

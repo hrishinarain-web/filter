@@ -8,4 +8,9 @@ urlpatterns = [
         views.list_form_candidates,
         name="form-candidates",
     ),
+    path(
+        "forms/<uuid:form_id>/candidates/<int:candidate_id>/",
+        views.candidate_details,
+        name="candidate-details",
+    ),
 ]
