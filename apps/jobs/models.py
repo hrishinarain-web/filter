@@ -34,6 +34,65 @@ class Job(models.Model):
 
 
 
+
+
+class JobCandidateMatch(models.Model):
+
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.CASCADE,
+        related_name="candidate_matches"
+    )
+
+    candidate = models.ForeignKey(
+        "candidates.Candidate",
+        on_delete=models.PROTECT,
+        related_name="job_matches"
+    )
+
+    rank = models.PositiveIntegerField()
+
+    relevance_score = models.FloatField()
+
+    # Preserve candidate details as they appeared during this search.
+    candidate_name = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+
+    candidate_email = models.EmailField(
+        null=True,
+        blank=True
+    )
+
+    candidate_phone = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["rank"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job", "candidate"],
+                name="unique_candidate_per_job_search"
+            ),
+            models.UniqueConstraint(
+                fields=["job", "rank"],
+                name="unique_rank_per_job_search"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.job.title} - Rank {self.rank}"
+
+
+
+
 class Application(models.Model):
 
     class Status(models.TextChoices):

@@ -4,8 +4,9 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.jobs.models import Job
+from apps.jobs.models import Job, JobCandidateMatch
 from apps.integrations.models import FormSource
+from django.shortcuts import get_object_or_404
 
 from apps.candidates.models import Candidate
 from apps.resumes.utils import search_candidates
@@ -83,6 +84,22 @@ def create_job(request):
             "relevance_score": round(float(score), 6),
         })
 
+
+
+    # Save the original ranking as a historical snapshot.
+    JobCandidateMatch.objects.bulk_create([
+        JobCandidateMatch(
+            job=job,
+            candidate=candidates_map[result["candidate_id"]],
+            rank=rank,
+            relevance_score=result["relevance_score"],
+            candidate_name=result["name"],
+            candidate_email=result["email"],
+            candidate_phone=result["phone"],
+        )
+        for rank, result in enumerate(results, start=1)
+    ])
+
     return Response(
         {
             "message": "Job created and candidates ranked successfully.",
@@ -94,3 +111,102 @@ def create_job(request):
         },
         status=status.HTTP_201_CREATED,
     )
+
+
+
+
+
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def recent_job_searches(request, form_id):
+    form_source = get_object_or_404(
+        FormSource,
+        id=form_id,
+        integration__user=request.user,
+    )
+
+    jobs = (
+        Job.objects
+        .filter(form_source=form_source)
+        .order_by("-created_at")[:2]
+    )
+
+    data = [
+        {
+            "job_id": job.id,
+            "title": job.title,
+            "created_at": job.created_at,
+            "total_candidates": job.candidate_matches.count(),
+        }
+        for job in jobs
+    ]
+
+    return Response({"searches": data})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_search_history(request, form_id):
+    form_source = get_object_or_404(
+        FormSource,
+        id=form_id,
+        integration__user=request.user,
+    )
+
+    jobs = (
+        Job.objects
+        .filter(form_source=form_source)
+        .order_by("-created_at")
+    )
+
+    data = [
+        {
+            "job_id": job.id,
+            "title": job.title,
+            "created_at": job.created_at,
+            "total_candidates": job.candidate_matches.count(),
+        }
+        for job in jobs
+    ]
+
+    return Response({"searches": data})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def historical_job_results(request, job_id):
+    job = get_object_or_404(
+        Job.objects.select_related("form_source__integration"),
+        id=job_id,
+        form_source__integration__user=request.user,
+    )
+
+    matches = (
+        JobCandidateMatch.objects
+        .filter(job=job)
+        .order_by("rank")
+    )
+
+    candidates = [
+        {
+            "candidate_id": match.candidate_id,
+            "name": match.candidate_name,
+            "email": match.candidate_email,
+            "phone": match.candidate_phone,
+            "relevance_score": match.relevance_score,
+            "rank": match.rank,
+        }
+        for match in matches
+    ]
+
+    return Response({
+        "job_id": job.id,
+        "title": job.title,
+        "job_description": job.description,
+        "form_id": str(job.form_source_id),
+        "created_at": job.created_at,
+        "total_candidates": len(candidates),
+        "candidates": candidates,
+    })
