@@ -1357,3 +1357,71 @@
     flex-direction: column;
   }
 }
+
+.sync-progress {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--rf-border);
+  border-radius: 9px;
+  background: #f8fafd;
+}
+
+.sync-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--rf-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sync-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #d2e3fc;
+  border-top-color: var(--rf-blue);
+  border-radius: 50%;
+  animation: sync-spin 0.8s linear infinite;
+}
+
+.sync-progress-bar {
+  height: 5px;
+  margin-top: 15px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e8eaed;
+}
+
+.sync-progress-indicator {
+  width: 35%;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--rf-blue);
+  animation: sync-progress-move 1.5s ease-in-out infinite;
+}
+
+.sync-progress p {
+  margin: 12px 0 0;
+  color: var(--rf-muted);
+  font-size: 12px;
+}
+
+.sync-progress .sync-progress-count {
+  margin-top: 5px;
+  color: var(--rf-subtle);
+}
+
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sync-progress-move {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}

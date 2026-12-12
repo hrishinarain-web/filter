@@ -190,6 +190,12 @@ def sync_form_responses(form_source):
     Once processing succeeds, the local PDF is deleted.
     Chunks and embeddings remain in the database.
     """
+    stats = {
+        "responses_seen": 0,
+        "candidates_created": 0,
+        "resumes_processed": 0,
+        "resumes_skipped": 0,
+    }
 
     if not form_source.is_active:
         raise ValueError("This Google Form integration is inactive.")

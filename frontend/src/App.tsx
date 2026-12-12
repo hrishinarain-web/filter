@@ -14,6 +14,14 @@ interface GoogleForm {
   last_synced_at: string | null;
   created_at: string;
 }
+interface SyncProgress {
+  sync_status: string;
+  sync_stage: string;
+  sync_total: number;
+  sync_processed: number;
+  sync_skipped: number;
+  sync_error: string | null;
+}
 
 interface Candidate {
   candidate_id: number;
@@ -79,6 +87,9 @@ function Dashboard() {
   );
   const [syncMessages, setSyncMessages] = useState<
     Record<string, string>
+  >({});
+  const [syncProgress, setSyncProgress] = useState<
+    Record<string, SyncProgress>
   >({});
 
   const [jobTitle, setJobTitle] = useState("");
@@ -260,50 +271,137 @@ function Dashboard() {
     setError("");
   };
 
+  // const syncForm = async (formId: string) => {
+  //   try {
+  //     setSyncingForms((prev) => new Set(prev).add(formId));
+
+  //     setSyncMessages((prev) => ({
+  //       ...prev,
+  //       [formId]: "",
+  //     }));
+
+  //     const response = await api.post(
+  //       `/integrations/google/forms/${formId}/sync/`
+  //     );
+
+  //     const stats = response.data.stats;
+
+  //     setSyncMessages((prev) => ({
+  //       ...prev,
+  //       [formId]:
+  //         `Sync completed! ${stats.responses_seen} responses checked, ` +
+  //         `${stats.candidates_created} new candidates created, ` +
+  //         `${stats.resumes_processed} resumes processed, ` +
+  //         `${stats.resumes_skipped} skipped.`,
+  //     }));
+
+  //     await fetchForms();
+  //   } catch (err: any) {
+  //     console.error("Form synchronization failed:", err);
+
+  //     setSyncMessages((prev) => ({
+  //       ...prev,
+  //       [formId]:
+  //         err.response?.data?.error ||
+  //         err.response?.data?.detail ||
+  //         "Synchronization failed. Please try again.",
+  //     }));
+  //   } finally {
+  //     setSyncingForms((prev) => {
+  //       const updated = new Set(prev);
+  //       updated.delete(formId);
+  //       return updated;
+  //     });
+  //   }
+  // };
+
+
   const syncForm = async (formId: string) => {
+  let progressInterval: number | undefined;
+
+  const fetchProgress = async () => {
     try {
-      setSyncingForms((prev) => new Set(prev).add(formId));
-
-      setSyncMessages((prev) => ({
-        ...prev,
-        [formId]: "",
-      }));
-
-      const response = await api.post(
-        `/integrations/google/forms/${formId}/sync/`
+      const response = await api.get(
+        `/integrations/google/forms/${formId}/progress/`
       );
 
-      const stats = response.data.stats;
-
-      setSyncMessages((prev) => ({
+      setSyncProgress((prev) => ({
         ...prev,
-        [formId]:
-          `Sync completed! ${stats.responses_seen} responses checked, ` +
-          `${stats.candidates_created} new candidates created, ` +
-          `${stats.resumes_processed} resumes processed, ` +
-          `${stats.resumes_skipped} skipped.`,
+        [formId]: response.data,
       }));
-
-      await fetchForms();
-    } catch (err: any) {
-      console.error("Form synchronization failed:", err);
-
-      setSyncMessages((prev) => ({
-        ...prev,
-        [formId]:
-          err.response?.data?.error ||
-          err.response?.data?.detail ||
-          "Synchronization failed. Please try again.",
-      }));
-    } finally {
-      setSyncingForms((prev) => {
-        const updated = new Set(prev);
-        updated.delete(formId);
-        return updated;
-      });
+    } catch (err) {
+      console.error("Unable to fetch sync progress:", err);
     }
   };
 
+  try {
+    setSyncingForms((prev) => new Set(prev).add(formId));
+
+    setSyncMessages((prev) => ({
+      ...prev,
+      [formId]: "",
+    }));
+
+    setSyncProgress((prev) => ({
+      ...prev,
+      [formId]: {
+        sync_status: "SYNCING",
+        sync_stage: "FETCHING_RESPONSES",
+        sync_total: 0,
+        sync_processed: 0,
+        sync_skipped: 0,
+        sync_error: null,
+      },
+    }));
+
+    // Fetch progress immediately and then every 1.5 seconds.
+    await fetchProgress();
+
+    progressInterval = window.setInterval(fetchProgress, 1500);
+
+    const response = await api.post(
+      `/integrations/google/forms/${formId}/sync/`
+    );
+
+    const stats = response.data.stats;
+
+    setSyncMessages((prev) => ({
+      ...prev,
+      [formId]:
+        `Sync completed! ${stats.responses_seen} responses checked, ` +
+        `${stats.candidates_created} new candidates created, ` +
+        `${stats.resumes_processed} resumes processed, ` +
+        `${stats.resumes_skipped} skipped.`,
+    }));
+
+    await fetchProgress();
+    await fetchForms();
+
+  } catch (err: any) {
+    console.error("Form synchronization failed:", err);
+
+    setSyncMessages((prev) => ({
+      ...prev,
+      [formId]:
+        err.response?.data?.error ||
+        err.response?.data?.detail ||
+        "Synchronization failed. Please try again.",
+    }));
+
+    await fetchProgress();
+
+  } finally {
+    if (progressInterval !== undefined) {
+      window.clearInterval(progressInterval);
+    }
+
+    setSyncingForms((prev) => {
+      const updated = new Set(prev);
+      updated.delete(formId);
+      return updated;
+    });
+  }
+};
   const rankCandidates = async (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -570,6 +668,32 @@ const openCandidateDetails = async (candidateId: number) => {
                     ? "Synchronizing..."
                     : "Sync applications"}
                 </button>
+
+                {syncingForms.has(selectedForm.form_id) && (
+                  <div className="sync-progress">
+                    <div className="sync-progress-heading">
+                      <span>Synchronizing applications</span>
+                      <span className="sync-spinner"></span>
+                    </div>
+
+                    <div className="sync-progress-bar">
+                      <div className="sync-progress-indicator"></div>
+                    </div>
+
+                    <p>
+                      {syncProgress[selectedForm.form_id]?.sync_stage ===
+                      "FETCHING_RESPONSES"
+                        ? "Fetching Google Form responses..."
+                        : "Processing resumes..."}
+                    </p>
+
+                    <p className="sync-progress-count">
+                      {syncProgress[selectedForm.form_id]?.sync_processed || 0} resumes processed
+                      {" · "}
+                      {syncProgress[selectedForm.form_id]?.sync_skipped || 0} skipped
+                    </p>
+                  </div>
+                )}
 
                 {syncMessages[selectedForm.form_id] && (
                   <div className="sync-feedback">
