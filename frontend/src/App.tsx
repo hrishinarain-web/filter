@@ -1294,6 +1294,25 @@ function Dashboard() {
   const [historicalJobDescription, setHistoricalJobDescription] =
     useState("");
 
+  const [showHistoricalJdModal, setShowHistoricalJdModal] = useState(false);
+
+  useEffect(() => {
+    if (!showHistoricalJdModal) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowHistoricalJdModal(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showHistoricalJdModal]);
+
   const sortedForms = [...forms].sort((a, b) => {
     return (
       new Date(b.created_at).getTime() -
@@ -1658,6 +1677,7 @@ function Dashboard() {
 
       setSelectedCandidate(null);
       setCandidateDetailError("");
+      setShowHistoricalJdModal(false);
 
       setCandidates([]);
       setResultsVisible(false);
@@ -2056,8 +2076,21 @@ function Dashboard() {
                         </p>
 
                         <div className="historical-job-description">
-                          <strong>Original job description</strong>
-                          <p>{historicalJobDescription}</p>
+                          <div>
+                            <strong>Original job description</strong>
+                            <p>
+                              {historicalJobDescription.length > 210
+                                ? historicalJobDescription.slice(0, 210).trimEnd() + "…"
+                                : historicalJobDescription}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="jd-preview-button"
+                            onClick={() => setShowHistoricalJdModal(true)}
+                          >
+                            Read full description <span aria-hidden="true">↗</span>
+                          </button>
                         </div>
 
                         <button
@@ -2066,6 +2099,7 @@ function Dashboard() {
                             setCandidates([]);
                             setResultsVisible(false);
                             setViewingHistoricalSearch(false);
+                            setShowHistoricalJdModal(false);
                             setHistoricalJobTitle("");
                             setHistoricalJobDescription("");
                             setJobTitle("");
@@ -2484,6 +2518,41 @@ function Dashboard() {
           </section>
         )}
       </main>
+
+      {showHistoricalJdModal && (
+        <div
+          className="jd-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowHistoricalJdModal(false);
+            }
+          }}
+        >
+          <section
+            className="jd-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="historical-jd-modal-title"
+          >
+            <header className="jd-modal-header">
+              <div>
+                <p className="eyebrow">SAVED SEARCH</p>
+                <h2 id="historical-jd-modal-title">Original job description</h2>
+                <p className="jd-modal-subtitle">{historicalJobTitle}</p>
+              </div>
+              <button
+                type="button"
+                className="jd-modal-close"
+                aria-label="Close job description"
+                onClick={() => setShowHistoricalJdModal(false)}
+              >
+                ×
+              </button>
+            </header>
+            <div className="jd-modal-content">{historicalJobDescription}</div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
