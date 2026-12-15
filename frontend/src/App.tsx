@@ -3306,11 +3306,29 @@ function Dashboard() {
           </>
         ) : (
           <section className="workspace">
-            <button
+           <button
               className="back-button"
-              onClick={closeWorkspace}
+              onClick={() => {
+                if (viewingHistoricalSearch) {
+                  setCandidates([]);
+                  setResultsVisible(false);
+                  setViewingHistoricalSearch(false);
+                  setShowHistoricalJdModal(false);
+
+                  setHistoricalJobTitle("");
+                  setHistoricalJobDescription("");
+
+                  setSelectedCandidate(null);
+                  setJobMessage("");
+                  setCandidateDetailError("");
+
+                  return;
+                }
+
+                closeWorkspace();
+              }}
             >
-              ← Back to forms
+              {viewingHistoricalSearch ? "← Back to form" : "← Back to forms"}
             </button>
 
             <div className="workspace-heading">
@@ -3504,24 +3522,7 @@ function Dashboard() {
                           </button>
                         </div>
 
-                        <button
-                          className="secondary-button"
-                          onClick={() => {
-                            setCandidates([]);
-                            setResultsVisible(false);
-                            setViewingHistoricalSearch(false);
-                            setShowHistoricalJdModal(false);
-                            setHistoricalJobTitle("");
-                            setHistoricalJobDescription("");
-                            setJobTitle("");
-                            setJobDescription("");
-                            setSelectedCandidate(null);
-                            setJobMessage("");
-                            setCandidateDetailError("");
-                          }}
-                        >
-                          Close saved results
-                        </button>
+                        
                       </>
                     ) : (
                       <>
@@ -3672,24 +3673,7 @@ function Dashboard() {
                       <p>Original ranking saved from this search.</p>
                     </div>
 
-                    <button
-                      className="secondary-button"
-                      onClick={() => {
-                        setCandidates([]);
-                        setResultsVisible(false);
-                        setViewingHistoricalSearch(false);
-                        setShowHistoricalJdModal(false);
-                        setHistoricalJobTitle("");
-                        setHistoricalJobDescription("");
-                        setJobTitle("");
-                        setJobDescription("");
-                        setSelectedCandidate(null);
-                        setJobMessage("");
-                        setCandidateDetailError("");
-                      }}
-                    >
-                      Close results
-                    </button>
+                   
                   </div>
                 )}
 
