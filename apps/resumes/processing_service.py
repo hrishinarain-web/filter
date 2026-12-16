@@ -1,13 +1,11 @@
 
 from functools import lru_cache
-from io import BytesIO
 from pathlib import Path
 
-from docling.datamodel.base_models import DocumentStream
-from docling.document_converter import DocumentConverter
-from docling.chunking import HybridChunker
 from sentence_transformers import SentenceTransformer
 
+from apps.resumes.pymupdf_parser import parse_resume
+from apps.resumes.chunking import build_section_chunks
 from apps.resumes.services import save_resume_chunks
 
 
@@ -15,17 +13,17 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 # Load expensive models only once per application process.
-@lru_cache(maxsize=1)
-def get_converter():
-    return DocumentConverter()
+# @lru_cache(maxsize=1)
+# def get_converter():
+#     return DocumentConverter()
 
 
-@lru_cache(maxsize=1)
-def get_chunker():
-    return HybridChunker(
-        max_tokens=256,
-        merge_peers=True
-    )
+# @lru_cache(maxsize=1)
+# def get_chunker():
+#     return HybridChunker(
+#         max_tokens=256,
+#         merge_peers=True
+#     )
 
 
 @lru_cache(maxsize=1)
