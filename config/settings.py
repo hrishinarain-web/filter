@@ -92,6 +92,7 @@ INSTALLED_APPS = [
     'apps.jobs.apps.JobsConfig',
     'apps.screening.apps.ScreeningConfig',
     'apps.integrations.apps.IntegrationsConfig',
+    
 
     "django.contrib.postgres",
     'apps.accounts.apps.AccountsConfig',
