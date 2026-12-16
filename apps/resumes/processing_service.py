@@ -55,30 +55,52 @@ def process_resume(resume):
         raise ValueError(f"Resume file is empty: {file_name}")
 
     # 2. Parse the PDF using Docling.
-    stream = DocumentStream(
-        name=file_name,
-        stream=BytesIO(pdf_bytes)
-    )
+    # stream = DocumentStream(
+    #     name=file_name,
+    #     stream=BytesIO(pdf_bytes)
+    # )
 
-    result = get_converter().convert(stream)
-    doc = result.document
+    # 2. Parse the PDF using PyMuPDF.
+    result = parse_resume(pdf_bytes)
+    sections = result["sections"]
+
+    # result = get_converter().convert(stream)
+    # doc = result.document
 
     # 3. Generate semantic chunks.
-    chunker = get_chunker()
-    chunks = list(chunker.chunk(dl_doc=doc))
+    # chunker = get_chunker()
+    # chunks = list(chunker.chunk(dl_doc=doc))
+
+    # if not chunks:
+    #     raise ValueError(
+    #         f"No content could be extracted from {file_name}."
+    #     )
+
+    model = get_embedding_model()
+
+    chunks = build_section_chunks(
+        sections,
+        model.tokenizer
+    )
 
     if not chunks:
         raise ValueError(
             f"No content could be extracted from {file_name}."
         )
 
+    # texts = [
+    #     chunker.contextualize(chunk)
+    #     for chunk in chunks
+    # ]
+
+    # 4. Extract text from each chunk.
     texts = [
-        chunker.contextualize(chunk)
+        chunk["text"]
         for chunk in chunks
     ]
 
     # 4. Generate embeddings.
-    embeddings = get_embedding_model().encode(
+    embeddings = model.encode(
         texts,
         normalize_embeddings=True,
         batch_size=32,

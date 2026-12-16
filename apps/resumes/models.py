@@ -103,10 +103,15 @@ class ResumeChunk(models.Model):
         blank=True
     )
 
+    # chunk_type = models.CharField(
+    #     max_length=20,
+    #     choices=ChunkType.choices,
+    #     default=ChunkType.OTHER
+    # )
+
     chunk_type = models.CharField(
-        max_length=20,
-        choices=ChunkType.choices,
-        default=ChunkType.OTHER
+        max_length=100,
+        default="Other"
     )
 
     embedding = VectorField(dimensions=384)
