@@ -1,6 +1,9 @@
 
 import logging
 import secrets
+from django.conf import settings
+from django.shortcuts import redirect
+from urllib.parse import urlencode
 
 from django.utils.crypto import constant_time_compare
 
@@ -140,12 +143,13 @@ def google_callback(request):
             },
         )
 
-        return Response({
-            "message": "Google account connected successfully.",
-            "google_email": integration.google_email,
-            "integration_id": str(integration.id),
-            "created": created,
+        frontend_url = settings.FRONTEND_URL.rstrip("/")
+
+        query = urlencode({
+            "google_connected": "true",
         })
+
+        return redirect(f"{frontend_url}/?{query}")
 
     except Exception:
         logger.exception("Google OAuth callback failed.")
