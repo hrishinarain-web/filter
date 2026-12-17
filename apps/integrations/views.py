@@ -343,12 +343,51 @@ def google_form_sync_progress(request, form_id):
         "sync_error": form_source.last_sync_error,
     })
 
+# @api_view(["GET"])
+# @permission_classes([IsAuthenticated])
+# def list_google_forms(request):
+#     """
+#     Return all Google Forms registered by the authenticated user.
+#     """
+
+#     forms = FormSource.objects.filter(
+#         integration__user=request.user
+#     ).select_related("integration").order_by("-created_at")
+
+#     data = []
+
+#     for form in forms:
+#         data.append({
+#             "form_id": str(form.id),
+#             "title": form.title,
+#             "is_active": form.is_active,
+#             "sync_status": form.sync_status,
+#             "last_synced_at": form.last_synced_at,
+#             "created_at": form.created_at,
+#         })
+
+#     return Response({
+#         "total_forms": len(data),
+#         "forms": data,
+#     })
+
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_google_forms(request):
     """
-    Return all Google Forms registered by the authenticated user.
+    Return the user's registered Google Forms and Google account status.
     """
+
+    integration = GoogleIntegration.objects.filter(
+        user=request.user,
+        is_active=True,
+    ).exclude(
+        refresh_token_encrypted__isnull=True,
+    ).exclude(
+        refresh_token_encrypted="",
+    ).order_by("-updated_at").first()
 
     forms = FormSource.objects.filter(
         integration__user=request.user
@@ -367,9 +406,15 @@ def list_google_forms(request):
         })
 
     return Response({
+        "google_account": {
+            "connected": integration is not None,
+            "email": integration.google_email if integration else None,
+        },
         "total_forms": len(data),
         "forms": data,
     })
+
+
 
 
 

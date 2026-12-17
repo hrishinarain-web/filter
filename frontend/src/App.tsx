@@ -2557,6 +2557,10 @@ interface GoogleForm {
   last_synced_at: string | null;
   created_at: string;
 }
+interface GoogleAccount {
+  connected: boolean;
+  email: string | null;
+}
 
 interface SyncProgress {
   sync_status: string;
@@ -2623,6 +2627,10 @@ declare global {
 
 function Dashboard() {
   const [forms, setForms] = useState<GoogleForm[]>([]);
+  const [googleAccount, setGoogleAccount] = useState<GoogleAccount>({
+    connected: false,
+    email: null,
+  });
   const [loading, setLoading] = useState(true);
   const [pickerLoading, setPickerLoading] = useState(false);
   const [error, setError] = useState("");
@@ -2724,6 +2732,7 @@ function Dashboard() {
 
       const response = await api.get("/integrations/google/forms/");
       setForms(response.data.forms || []);
+      setGoogleAccount(response.data.google_account);
     } catch (err) {
       console.error("Failed to fetch Google Forms:", err);
       setError("Unable to load Google Forms. Please check your connection.");
@@ -2733,6 +2742,22 @@ function Dashboard() {
   };
 
   useEffect(() => {
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("google_connected") === "true") {
+      setMessage("Google account connected successfully.");
+
+      params.delete("google_connected");
+
+      const query = params.toString();
+      const newUrl =
+        window.location.pathname +
+        (query ? `?${query}` : "") +
+        window.location.hash;
+
+      window.history.replaceState({}, "", newUrl);
+    }
     fetchForms();
   }, []);
 
@@ -3261,7 +3286,9 @@ const connectGoogleAccount = async () => {
               >
                 {googleConnecting
                   ? "Connecting..."
-                  : "Connect Google Account"}
+                  : googleAccount.connected
+                    ? `Connected: ${googleAccount.email}`
+                    : "Connect Google Account"}
               </button>
             </section>
 
