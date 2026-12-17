@@ -2736,6 +2736,33 @@ function Dashboard() {
     fetchForms();
   }, []);
 
+
+
+const [googleConnecting, setGoogleConnecting] = useState(false);
+
+const connectGoogleAccount = async () => {
+  try {
+    setGoogleConnecting(true);
+    setError("");
+
+    const response = await api.get(
+      "/integrations/google/connect/"
+    );
+
+    window.location.href = response.data.authorization_url;
+
+  } catch (err: any) {
+    console.error("Google connection failed:", err);
+
+    setError(
+      err.response?.data?.error ||
+      "Unable to connect your Google account."
+    );
+
+    setGoogleConnecting(false);
+  }
+};
+
   // Google Picker
   const openGooglePicker = async () => {
     try {
@@ -2794,7 +2821,13 @@ function Dashboard() {
         .addView(view)
         .setTitle("Select a Google Form")
         .setCallback(async (data: any) => {
+          if (data.action === window.google.picker.Action.CANCEL) {
+            setPickerLoading(false);
+            return;
+          }
+
           if (data.action !== window.google.picker.Action.PICKED) {
+            setPickerLoading(false);
             return;
           }
 
@@ -3219,6 +3252,16 @@ function Dashboard() {
                 {pickerLoading
                   ? "Opening Google Picker..."
                   : "+ Connect a form"}
+              </button>
+
+              <button
+                className="secondary-button"
+                onClick={connectGoogleAccount}
+                disabled={googleConnecting}
+              >
+                {googleConnecting
+                  ? "Connecting..."
+                  : "Connect Google Account"}
               </button>
             </section>
 
