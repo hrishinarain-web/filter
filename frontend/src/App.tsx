@@ -3239,7 +3239,20 @@ const connectGoogleAccount = async () => {
       onClick={() => openWorkspace(form.form_id)}
     >
       <div className="form-card-top">
-        <div className="form-icon">G</div>
+        <div className="form-icon">
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 48 48"
+            aria-label="Google"
+            role="img"
+          >
+            <path fill="#4285F4" d="M48 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h13.47c-.6 2.96-2.27 5.48-4.73 7.18v6h7.68C44.92 37.78 48 31.7 48 24.55z"/>
+            <path fill="#34A853" d="M24 49c6.48 0 11.93-2.15 15.9-5.8l-7.68-6c-2.15 1.45-4.9 2.3-8.22 2.3-6.3 0-11.64-4.25-13.54-9.97H2.54v6.18C6.5 41.9 14.62 49 24 49z"/>
+            <path fill="#FBBC05" d="M10.46 29.53A14.4 14.4 0 0 1 9.7 24c0-1.92.33-3.77.76-5.53v-6.18H2.54A24 24 0 0 0 0 24c0 3.87.93 7.53 2.54 10.71l7.92-5.18z"/>
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.72 1.22 9.22 3.6l6.9-6.9C35.93 2.34 30.48 0 24 0 14.62 0 6.5 7.1 2.54 17.29l7.92 5.18C12.36 13.75 17.7 9.5 24 9.5z"/>
+          </svg>
+        </div>
 
         <span
           className={`status-pill ${
@@ -3509,7 +3522,25 @@ const connectGoogleAccount = async () => {
                 <div className="workspace-grid">
                   {/* Synchronization card */}
                   <section className="workspace-card sync-card">
-                    <div className="card-icon">↻</div>
+                    <div className="card-icon">
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-label="Synchronize"
+                        role="img"
+                      >
+                        <path d="M20 7v5h-5" />
+                        <path d="M4 17v-5h5" />
+                        <path d="M5.64 5.64A9 9 0 0 1 20 12" />
+                        <path d="M18.36 18.36A9 9 0 0 1 4 12" />
+                      </svg>
+                    </div>
 
                     <h2>Synchronize applications</h2>
 
@@ -3619,7 +3650,19 @@ const connectGoogleAccount = async () => {
                       </>
                     ) : (
                       <>
-                        <div className="card-icon">✦</div>
+                        <div className="card-icon google-star">
+                          <svg
+                            width="28"
+                            height="28"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-label="AI sparkle"
+                            role="img"
+                          >
+                            <path d="M12 1.5C10.9 7.1 8.6 9.4 3 10.5c5.6 1.1 7.9 3.4 9 9 1.1-5.6 3.4-7.9 9-9-5.6-1.1-7.9-3.4-9-9Z" />
+                            <path d="M19 15.5c-.4 2-1.2 2.8-3.2 3.2 2 .4 2.8 1.2 3.2 3.2.4-2 1.2-2.8 3.2-3.2-2-.4-2.8-1.2-3.2-3.2Z" />
+                          </svg>
+                        </div>
 
                         <h2>Find matching candidates</h2>
 
