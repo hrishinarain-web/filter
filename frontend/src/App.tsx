@@ -2764,10 +2764,13 @@ function Dashboard() {
 
 
 const [googleConnecting, setGoogleConnecting] = useState(false);
+const [reauthorizationRequired, setReauthorizationRequired] =
+  useState(false);
 
 const connectGoogleAccount = async () => {
   try {
     setGoogleConnecting(true);
+    setReauthorizationRequired(false);
     setError("");
 
     const response = await api.get(
@@ -2895,13 +2898,21 @@ const connectGoogleAccount = async () => {
     } catch (err: any) {
       console.error("Google Picker failed:", err);
 
-      setError(
-        err.response?.data?.error ||
-          err.message ||
-          "Unable to open Google Picker."
-      );
+          if (err.response?.data?.reauthorization_required) {
+      setReauthorizationRequired(true);
 
-      setPickerLoading(false);
+            setError(
+              "Your Google authorization has expired. Please reconnect your Google account."
+            );
+          } else {
+            setError(
+              err.response?.data?.error ||
+                err.message ||
+                "Unable to open Google Picker."
+            );
+          }
+
+          setPickerLoading(false);
     }
   };
 
@@ -3035,17 +3046,27 @@ const connectGoogleAccount = async () => {
       await fetchProgress();
       await fetchForms();
     } catch (err: any) {
-      console.error("Form synchronization failed:", err);
+        console.error("Form synchronization failed:", err);
 
-      setSyncMessages((prev) => ({
-        ...prev,
-        [formId]:
-          err.response?.data?.error ||
-          err.response?.data?.detail ||
-          "Synchronization failed. Please try again.",
-      }));
+        if (err.response?.data?.reauthorization_required) {
+          setReauthorizationRequired(true);
 
-      await fetchProgress();
+          setSyncMessages((prev) => ({
+            ...prev,
+            [formId]:
+              "Google authorization has expired. Please reconnect your Google account.",
+          }));
+        } else {
+          setSyncMessages((prev) => ({
+            ...prev,
+            [formId]:
+              err.response?.data?.error ||
+              err.response?.data?.detail ||
+              "Synchronization failed. Please try again.",
+          }));
+        }
+
+        await fetchProgress();
     } finally {
       if (progressInterval !== undefined) {
         window.clearInterval(progressInterval);
@@ -3286,9 +3307,11 @@ const connectGoogleAccount = async () => {
               >
                 {googleConnecting
                   ? "Connecting..."
-                  : googleAccount.connected
-                    ? `Connected: ${googleAccount.email}`
-                    : "Connect Google Account"}
+                  : reauthorizationRequired
+                    ? "Reconnect Google Account"
+                    : googleAccount.connected
+                      ? `Connected: ${googleAccount.email}`
+                      : "Connect Google Account"}
               </button>
             </section>
 
