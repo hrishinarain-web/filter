@@ -1,15 +1,15 @@
 
-from functools import lru_cache
+# from functools import lru_cache
 from pathlib import Path
 
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 
 from apps.resumes.pymupdf_parser import parse_resume
 from apps.resumes.chunking import build_section_chunks
 from apps.resumes.services import save_resume_chunks
+from apps.resumes.embedding_model import get_embedding_model
 
-
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+# MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 # Load expensive models only once per application process.
@@ -26,9 +26,9 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 #     )
 
 
-@lru_cache(maxsize=1)
-def get_embedding_model():
-    return SentenceTransformer(MODEL_NAME)
+# @lru_cache(maxsize=1)
+# def get_embedding_model():
+#     return SentenceTransformer(MODEL_NAME)
 
 
 def process_resume(resume):
