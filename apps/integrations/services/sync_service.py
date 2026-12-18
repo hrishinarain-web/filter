@@ -176,7 +176,18 @@ from .forms_service import fetch_form_responses
 from .response_parser import extract_uploaded_files
 from .drive_service import download_drive_file
 
+"""
+Sync Google Form responses and process uploaded PDF resumes.
 
+Candidate identity:
+    (form_source, source_response_id)
+
+Resume identity:
+    (candidate, google_drive_file_id)
+
+Once processing succeeds, the local PDF is deleted.
+Chunks and embeddings remain in the database.
+"""
 def sync_form_responses(form_source):
     """
     Sync Google Form responses and process uploaded PDF resumes.
@@ -256,8 +267,12 @@ def sync_form_responses(form_source):
                 if not file_id:
                     continue
 
+                # resume = Resume.objects.filter(
+                #     google_drive_file_id=file_id
+                # ).first()
                 resume = Resume.objects.filter(
-                    google_drive_file_id=file_id
+                    candidate=candidate,
+                    google_drive_file_id=file_id,
                 ).first()
 
                 if resume:

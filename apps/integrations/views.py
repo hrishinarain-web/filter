@@ -192,10 +192,15 @@ def register_google_form(request):
     google_form_id = match.group(1)
 
     # Find the authenticated user's active Google integration.
+    # integration = GoogleIntegration.objects.filter(
+    #     user=request.user,
+    #     is_active=True,
+    # ).first()
+
     integration = GoogleIntegration.objects.filter(
         user=request.user,
-        is_active=True,
-    ).first()
+        is_active=True
+    ).order_by("-updated_at").first()
 
     if not integration:
         return Response(
@@ -426,7 +431,7 @@ def google_picker_token(request):
     integration = GoogleIntegration.objects.filter(
         user=request.user,
         is_active=True
-    ).first()
+    ).order_by("-updated_at").first()
 
     if not integration or not integration.refresh_token_encrypted:
         return Response(

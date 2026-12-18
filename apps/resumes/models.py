@@ -48,9 +48,9 @@ class Resume(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["google_drive_file_id"],
+                fields=["candidate","google_drive_file_id"],
                 condition=models.Q(google_drive_file_id__isnull=False),
-                name="unique_google_drive_resume_file"
+                name="unique_candidate_google_drive_resume"
             )
         ]
 
