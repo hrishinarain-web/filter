@@ -2543,7 +2543,7 @@
 
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import api from "./api";
 import AuthPage from "./AuthPage";
 import "./App.css";
@@ -2556,6 +2556,10 @@ interface GoogleForm {
   sync_status: string;
   last_synced_at: string | null;
   created_at: string;
+}
+interface CurrentUser {
+  username: string;
+  email: string;
 }
 interface GoogleAccount {
   connected: boolean;
@@ -2625,7 +2629,36 @@ declare global {
   }
 }
 
-function Dashboard() {
+function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [profileOpen]);
   const [forms, setForms] = useState<GoogleForm[]>([]);
   const [googleAccount, setGoogleAccount] = useState<GoogleAccount>({
     connected: false,
@@ -3284,9 +3317,45 @@ const connectGoogleAccount = async () => {
             <span>Resume Filter</span>
           </div>
 
-          <button className="logout-button" onClick={handleLogout}>
-            Logout
-          </button>
+         <div className="profile-menu-container" ref={profileMenuRef}>
+            <button
+              className="profile-avatar-button"
+              onClick={() => setProfileOpen((open) => !open)}
+              aria-label="Open profile menu"
+              aria-expanded={profileOpen}
+            >
+              {(currentUser?.username?.trim()?.[0] ||
+                currentUser?.email?.trim()?.[0] ||
+                "U").toUpperCase()}
+            </button>
+
+            {profileOpen && (
+              <div className="profile-dropdown">
+                <div className="profile-user-info">
+                  {currentUser?.username && (
+                    <div className="profile-username">
+                      {currentUser.username}
+                    </div>
+                  )}
+
+                  {currentUser?.email && (
+                    <div className="profile-email">
+                      {currentUser.email}
+                    </div>
+                  )}
+                </div>
+
+                <div className="profile-dropdown-divider" />
+
+                <button
+                  className="profile-logout-button"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -4100,16 +4169,66 @@ const connectGoogleAccount = async () => {
   );
 }
 
+// export default function App() {
+//   const [authenticated, setAuthenticated] = useState<boolean | null>(
+//     null
+//   );
+
+//   const checkAuthentication = async () => {
+//     try {
+//       await api.get("/auth/me/");
+//       setAuthenticated(true);
+//     } catch {
+//       setAuthenticated(false);
+//     }
+//   };
+
+//   useEffect(() => {
+//     const params = new URLSearchParams(window.location.search);
+//     const authResult = params.get("auth");
+
+//     if (authResult) {
+//       window.history.replaceState({}, "", window.location.pathname);
+//     }
+
+//     checkAuthentication();
+//   }, []);
+
+//   if (authenticated === null) {
+//     return (
+//       <p style={{ textAlign: "center", marginTop: "80px" }}>
+//         Checking session...
+//       </p>
+//     );
+//   }
+
+//   if (!authenticated) {
+//     return <AuthPage onAuthenticated={() => setAuthenticated(true)} />;
+//   }
+
+//   return <Dashboard />;
+// }
+
+
 export default function App() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(
     null
   );
 
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+
   const checkAuthentication = async () => {
     try {
-      await api.get("/auth/me/");
+      const response = await api.get("/auth/me/");
+
+      setCurrentUser({
+        username: response.data.username || "",
+        email: response.data.email || "",
+      });
+
       setAuthenticated(true);
     } catch {
+      setCurrentUser(null);
       setAuthenticated(false);
     }
   };
@@ -4134,8 +4253,8 @@ export default function App() {
   }
 
   if (!authenticated) {
-    return <AuthPage onAuthenticated={() => setAuthenticated(true)} />;
+    return <AuthPage onAuthenticated={checkAuthentication} />;
   }
 
-  return <Dashboard />;
+  return <Dashboard currentUser={currentUser} />;
 }
