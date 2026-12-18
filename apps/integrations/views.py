@@ -4,7 +4,7 @@ import secrets
 from django.conf import settings
 from django.shortcuts import redirect
 from urllib.parse import urlencode
-
+from google.auth.exceptions import RefreshError
 from django.utils.crypto import constant_time_compare
 
 from rest_framework import status
@@ -305,6 +305,30 @@ def sync_google_form(request, form_id):
             status=status.HTTP_200_OK,
         )
 
+    except RefreshError as exc:
+        logger.exception(
+            "Google Form synchronization failed. Form ID: %s",
+            form_id,
+        )
+
+        if "invalid_grant" in str(exc).lower():
+            return Response(
+                {
+                    "error": "Google authorization has expired or been revoked.",
+                    "reauthorization_required": True,
+                    "sync_status": FormSource.SyncStatus.FAILED,
+                },
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        return Response(
+            {
+                "error": "Google Form synchronization failed.",
+                "sync_status": FormSource.SyncStatus.FAILED,
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
     except Exception:
         logger.exception(
             "Google Form synchronization failed. Form ID: %s",
@@ -317,7 +341,7 @@ def sync_google_form(request, form_id):
                 "sync_status": FormSource.SyncStatus.FAILED,
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        )  
 
 
 @api_view(["GET"])
@@ -450,8 +474,32 @@ def google_picker_token(request):
             if credentials.expiry else None
         })
 
-    except Exception:
+    except RefreshError as exc:
+        if "invalid_grant" in str(exc).lower():
+            logger.warning(
+                "Google refresh token is no longer valid for user %s",
+                request.user.id,
+            )
+
+            return Response(
+                {
+                    "error": "Google authorization has expired or been revoked.",
+                    "reauthorization_required": True,
+                },
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        logger.exception("Google token refresh failed.")
+
         return Response(
             {"error": "Unable to generate Google access token."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    except Exception:
+        logger.exception("Unexpected Google Picker token error.")
+
+        return Response(
+            {"error": "Unable to generate Google access token."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
