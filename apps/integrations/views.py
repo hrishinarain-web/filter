@@ -28,6 +28,13 @@ from .services.oauth_service import (
 from .services.token_encryption import encrypt_token
 
 
+
+from rest_framework.decorators import parser_classes
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .models import CSVImport
+from .services.csv_import_service import import_csv_responses
+
 logger = logging.getLogger(__name__)
 
 
@@ -502,4 +509,63 @@ def google_picker_token(request):
         return Response(
             {"error": "Unable to generate Google access token."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+   
+        )
+
+
+
+
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@parser_classes([MultiPartParser, FormParser])
+def upload_csv_import(request):
+    uploaded_file = request.FILES.get("file")
+
+    if not uploaded_file:
+        return Response(
+            {"error": "Please upload a CSV file."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not uploaded_file.name.lower().endswith(".csv"):
+        return Response(
+            {"error": "Only CSV files are allowed."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if uploaded_file.size > 5 * 1024 * 1024:
+        return Response(
+            {"error": "CSV file cannot exceed 5 MB."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    csv_import = CSVImport.objects.create(
+        user=request.user,
+        original_filename=uploaded_file.name,
+    )
+
+    try:
+        stats = import_csv_responses(csv_import, uploaded_file)
+
+        return Response(
+            {
+                "import_id": str(csv_import.id),
+                "status": csv_import.status,
+                "filename": csv_import.original_filename,
+                "stats": stats,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception as exc:
+        return Response(
+            {
+                "import_id": str(csv_import.id),
+                "status": csv_import.status,
+                "error": str(exc),
+            },
+            status=status.HTTP_400_BAD_REQUEST,
         )

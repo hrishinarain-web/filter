@@ -38,6 +38,11 @@ urlpatterns = [
         views.google_form_sync_progress,
         name="google-form-sync-progress",
     ),
+    path(
+        "csv/import/",
+        views.upload_csv_import,
+        name="csv-import-upload",
+    ),
 
 
 ]
