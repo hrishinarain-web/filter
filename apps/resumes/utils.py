@@ -19,11 +19,14 @@ from apps.resumes.models import ResumeChunk
 
 
 
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 
-embedding_model = SentenceTransformer(
-    "sentence-transformers/all-MiniLM-L6-v2"
-)
+# embedding_model = SentenceTransformer(
+#     "sentence-transformers/all-MiniLM-L6-v2"
+# )
+
+
+from apps.resumes.embedding_model import get_embedding_model
 
 
 def backfill_search_vectors():
@@ -138,7 +141,10 @@ def keyword_search(query, limit=100, form_source_id=None):
 def semantic_search(query, limit=100):
 
     # Generate JD embedding
-    query_embedding = embedding_model.encode(query).tolist()
+    # query_embedding = embedding_model.encode(query).tolist()
+
+    model = get_embedding_model()
+    query_embedding = model.encode(query).tolist()
 
     results = (
         ResumeChunk.objects
@@ -158,7 +164,8 @@ def semantic_search(query, limit=100):
 
 
 def semantic_search(query, limit=100, form_source_id=None):
-    query_embedding = embedding_model.encode(query).tolist()
+    model = get_embedding_model()
+    query_embedding = model.encode(query).tolist()
 
     results = ResumeChunk.objects.exclude(
         embedding__isnull=True

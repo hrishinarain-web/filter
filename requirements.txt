@@ -3,7 +3,6 @@ djangorestframework
 psycopg[binary]
 pgvector
 python-dotenv
-docling
 sentence-transformers
 pymupdf
 google-api-python-client
@@ -11,3 +10,4 @@ google-auth
 google-auth-oauthlib
 cryptography
 django-cors-headers==4.9.0
+requests
