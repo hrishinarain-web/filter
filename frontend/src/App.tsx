@@ -1449,6 +1449,74 @@ const rankCandidates = async (event: React.FormEvent) => {
                 )}
               </section>
             ) : null}
+
+              {resultsVisible && (
+                <section className="results-section">
+                  <div className="section-heading">
+                    <div>
+                      <p className="eyebrow">
+                        {viewingHistoricalSearch
+                          ? "SAVED RANKING"
+                          : "RANKING RESULTS"}
+                      </p>
+
+                      <h2>
+                        {viewingHistoricalSearch
+                          ? "Previously matched candidates"
+                          : "Matching candidates"}
+                      </h2>
+
+                      <p>{jobMessage}</p>
+                    </div>
+                  </div>
+
+                  {candidates.length === 0 ? (
+                    <div className="empty-state">
+                      No matching candidates were found.
+                    </div>
+                  ) : (
+                    <div className="candidate-table-wrap">
+                      <table className="candidate-table">
+                        <thead>
+                          <tr>
+                            <th>Rank</th>
+                            <th>Candidate</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Relevance score</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {candidates.map((candidate, index) => (
+                            <tr key={candidate.candidate_id}>
+                              <td>
+                                <span className="rank-number">
+                                  #{index + 1}
+                                </span>
+                              </td>
+
+                              <td>
+                                {candidate.name || "Unnamed Candidate"}
+                              </td>
+
+                              <td>{candidate.email || "—"}</td>
+                              <td>{candidate.phone || "—"}</td>
+
+                              <td className="score-cell">
+                                {Number(
+                                  candidate.relevance_score
+                                ).toFixed(4)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
+
           </section>
         ) : selectedForm ? (
           <section className="workspace">
