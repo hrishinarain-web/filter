@@ -1536,24 +1536,28 @@ const openCSVCandidateDetails = async (candidateId: number) => {
 
                         <tbody>
                           {candidates.map((candidate, index) => (
-                            <tr key={candidate.candidate_id}>
+                            <tr
+                              key={candidate.candidate_id}
+                              onClick={() =>
+                                openCSVCandidateDetails(candidate.candidate_id)
+                              }
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                  event.preventDefault();
+                                  openCSVCandidateDetails(candidate.candidate_id);
+                                }
+                              }}
+                              tabIndex={0}
+                            >
                               <td>
                                 <span className="rank-number">
                                   #{index + 1}
                                 </span>
                               </td>
 
-                              <td>
-                                <button
-                                  type="button"
-                                  className="candidate-name-button"
-                                  onClick={() =>
-                                    openCSVCandidateDetails(candidate.candidate_id)
-                                  }
-                                >
-                                  {candidate.name || "Unnamed Candidate"}
-                                </button>
-                              </td>
+                             <td>
+                              {candidate.name || "Unnamed Candidate"}
+                            </td>
 
                               <td>{candidate.email || "—"}</td>
                               <td>{candidate.phone || "—"}</td>
@@ -1581,19 +1585,19 @@ const openCSVCandidateDetails = async (candidateId: number) => {
               <div className="error">{candidateDetailError}</div>
             )}
 
+            
             {selectedCSVCandidate && (
-              <section className="workspace-card candidate-details">
-                <div className="section-heading">
+              <section className="candidate-details">
+                <div className="candidate-details-heading">
                   <div>
                     <p className="eyebrow">CANDIDATE DETAILS</p>
+
                     <h2>
                       {selectedCSVCandidate.candidate.name ||
                         "Unnamed Candidate"}
                     </h2>
-                    <p>
-                      Original response from{" "}
-                      {selectedCSVCandidate.filename}
-                    </p>
+
+                    <p>Imported from {selectedCSVCandidate.filename}</p>
                   </div>
 
                   <button
@@ -1601,42 +1605,59 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                     className="secondary-button"
                     onClick={() => setSelectedCSVCandidate(null)}
                   >
-                    Close
+                    Close details
                   </button>
                 </div>
 
-                <div className="candidate-detail-meta">
-                  <p>
-                    <strong>Email:</strong>{" "}
-                    {selectedCSVCandidate.candidate.email || "—"}
-                  </p>
-                  <p>
-                    <strong>Phone:</strong>{" "}
-                    {selectedCSVCandidate.candidate.phone || "—"}
-                  </p>
+                <div className="candidate-info-grid">
+                  <div className="detail-card">
+                    <span>Email</span>
+                    <strong>
+                      {selectedCSVCandidate.candidate.email || "Not provided"}
+                    </strong>
+                  </div>
+
+                  <div className="detail-card">
+                    <span>Phone</span>
+                    <strong>
+                      {selectedCSVCandidate.candidate.phone || "Not provided"}
+                    </strong>
+                  </div>
                 </div>
 
-                <h3>Original CSV response</h3>
+                <h3 className="details-section-title">
+                  Original CSV response
+                </h3>
 
-                <div className="candidate-response-list">
+                <div className="answers-list">
                   {Object.entries(
                     selectedCSVCandidate.response || {}
                   ).map(([question, answer]) => (
-                    <div
-                      className="candidate-response-item"
-                      key={question}
-                    >
-                      <strong>{question}</strong>
+                    <div className="answer-card" key={question}>
+                      <h4>{question}</h4>
+
                       <p>
+                        
                         {answer === null ||
                         answer === undefined ||
                         answer === ""
                           ? "No answer provided"
+                          : typeof answer === "string" &&
+                            /^https?:\/\//i.test(answer.trim()) ? (
+                              <a
+                                href={answer.trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Open link
+                              </a>
+                            )
                           : Array.isArray(answer)
                             ? answer.join(", ")
                             : typeof answer === "object"
                               ? JSON.stringify(answer)
                               : String(answer)}
+
                       </p>
                     </div>
                   ))}
@@ -1644,15 +1665,14 @@ const openCSVCandidateDetails = async (candidateId: number) => {
 
                 {selectedCSVCandidate.resumes.length > 0 && (
                   <>
-                    <h3>Uploaded resumes</h3>
+                    <h3 className="details-section-title">
+                      Uploaded resumes
+                    </h3>
 
-                    <div className="candidate-response-list">
+                    <div className="answers-list">
                       {selectedCSVCandidate.resumes.map((resume) => (
-                        <div
-                          className="candidate-response-item"
-                          key={resume.id}
-                        >
-                          <strong>{resume.file_name}</strong>
+                        <div className="answer-card" key={resume.id}>
+                          <h4>{resume.file_name}</h4>
                           <p>{resume.chunks_count} resume chunks processed</p>
                         </div>
                       ))}
@@ -1661,6 +1681,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                 )}
               </section>
             )}
+
 
           </section>
         ) : selectedForm ? (
