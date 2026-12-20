@@ -253,7 +253,7 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
       setCsvImportsLoading(false);
     }
   };
-  
+
   const uploadCSV = async (file: File) => {
     try {
       setCsvUploadLoading(true);
@@ -991,6 +991,38 @@ const connectGoogleAccount = async () => {
                   )}
                 </>
               )}
+              <div className="csv-upload-section">
+                  <div className="section-heading">
+                    <div>
+                      <h2>Import applications from CSV</h2>
+                      <p>
+                        Upload a CSV file downloaded from Google Forms to process
+                        applications.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="csv-upload-controls">
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      id="csv-upload"
+                      disabled={csvUploadLoading}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+
+                        if (file) {
+                          uploadCSV(file);
+                          event.target.value = "";
+                        }
+                      }}
+                    />
+
+                    {csvUploadLoading && (
+                      <span>Uploading and processing CSV...</span>
+                    )}
+                  </div>
+                </div>
             </section>
           </>
         ) : (
