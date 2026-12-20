@@ -153,6 +153,10 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
   );
   const [csvImportsLoading, setCsvImportsLoading] = useState(true);
   const [csvUploadLoading, setCsvUploadLoading] = useState(false);
+  const [csvUploadProgress, setCsvUploadProgress] = useState(0);
+  const [csvUploadStage, setCsvUploadStage] = useState<
+    "uploading" | "processing"
+  >("uploading");
   const [googleAccount, setGoogleAccount] = useState<GoogleAccount>({
     connected: false,
     email: null,
@@ -282,9 +286,45 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
     }
   };
 
+  // const uploadCSV = async (file: File) => {
+  //   try {
+  //     setCsvUploadLoading(true);
+  //     setError("");
+  //     setMessage("");
+
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+
+  //     const response = await api.post(
+  //       "/integrations/csv/import/",
+  //       formData
+  //     );
+
+  //     const stats = response.data.stats;
+
+  //     setMessage(
+  //       `CSV processed successfully. ${stats.resumes_processed} resumes processed, ${stats.rows_skipped} rows skipped.`
+  //     );
+
+  //     await fetchCSVImports();
+  //   } catch (err: any) {
+  //     console.error("CSV upload failed:", err);
+
+  //     setError(
+  //       err.response?.data?.error ||
+  //       "Unable to upload and process the CSV file."
+  //     );
+  //   } finally {
+  //     setCsvUploadLoading(false);
+  //   }
+  // };
+
+
   const uploadCSV = async (file: File) => {
     try {
       setCsvUploadLoading(true);
+      setCsvUploadProgress(0);
+      setCsvUploadStage("uploading");
       setError("");
       setMessage("");
 
@@ -293,7 +333,22 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
 
       const response = await api.post(
         "/integrations/csv/import/",
-        formData
+        formData,
+        {
+          onUploadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              const percent = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total
+              );
+
+              setCsvUploadProgress(percent);
+
+              if (percent >= 100) {
+                setCsvUploadStage("processing");
+              }
+            }
+          },
+        }
       );
 
       const stats = response.data.stats;
@@ -312,9 +367,10 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
       );
     } finally {
       setCsvUploadLoading(false);
+      setCsvUploadProgress(0);
+      setCsvUploadStage("uploading");
     }
   };
-
   useEffect(() => {
 
     const params = new URLSearchParams(window.location.search);
@@ -1223,7 +1279,30 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                     />
 
                     {csvUploadLoading && (
-                      <span>Uploading and processing CSV...</span>
+                      <div className="csv-upload-status">
+                        {csvUploadStage === "uploading" ? (
+                          <>
+                            <span>Uploading CSV: {csvUploadProgress}%</span>
+
+                            <div className="csv-upload-progress-track">
+                              <div
+                                className="csv-upload-progress-fill"
+                                style={{ width: `${csvUploadProgress}%` }}
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <div>
+                            <strong>Processing resumes...</strong>
+                            <p>
+                              The CSV has been uploaded. We're downloading resumes and
+                              extracting candidate information. This may take a few minutes.
+                              Please keep this page open.
+                            </p>
+                            <span className="csv-processing-spinner" />
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                   <div className="csv-import-history">
