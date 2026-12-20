@@ -10,6 +10,9 @@ from django.shortcuts import get_object_or_404
 
 from apps.candidates.models import Candidate
 from apps.resumes.utils import search_candidates
+from django.db.models import Q
+
+
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
@@ -161,6 +164,101 @@ def create_job(request):
 
 
 
+# @api_view(["GET"])
+# @permission_classes([IsAuthenticated])
+# def recent_job_searches(request, form_id):
+#     form_source = get_object_or_404(
+#         FormSource,
+#         id=form_id,
+#         integration__user=request.user,
+#     )
+
+#     jobs = (
+#         Job.objects
+#         .filter(form_source=form_source)
+#         .order_by("-created_at")[:2]
+#     )
+
+#     data = [
+#         {
+#             "job_id": job.id,
+#             "title": job.title,
+#             "created_at": job.created_at,
+#             "total_candidates": job.candidate_matches.count(),
+#         }
+#         for job in jobs
+#     ]
+
+#     return Response({"searches": data})
+
+
+# @api_view(["GET"])
+# @permission_classes([IsAuthenticated])
+# def job_search_history(request, form_id):
+#     form_source = get_object_or_404(
+#         FormSource,
+#         id=form_id,
+#         integration__user=request.user,
+#     )
+
+#     jobs = (
+#         Job.objects
+#         .filter(form_source=form_source)
+#         .order_by("-created_at")
+#     )
+
+#     data = [
+#         {
+#             "job_id": job.id,
+#             "title": job.title,
+#             "created_at": job.created_at,
+#             "total_candidates": job.candidate_matches.count(),
+#         }
+#         for job in jobs
+#     ]
+
+#     return Response({"searches": data})
+
+
+# @api_view(["GET"])
+# @permission_classes([IsAuthenticated])
+# def historical_job_results(request, job_id):
+#     job = get_object_or_404(
+#         Job.objects.select_related("form_source__integration"),
+#         id=job_id,
+#         form_source__integration__user=request.user,
+#     )
+
+#     matches = (
+#         JobCandidateMatch.objects
+#         .filter(job=job)
+#         .order_by("rank")
+#     )
+
+#     candidates = [
+#         {
+#             "candidate_id": match.candidate_id,
+#             "name": match.candidate_name,
+#             "email": match.candidate_email,
+#             "phone": match.candidate_phone,
+#             "relevance_score": match.relevance_score,
+#             "rank": match.rank,
+#         }
+#         for match in matches
+#     ]
+
+#     return Response({
+#         "job_id": job.id,
+#         "title": job.title,
+#         "job_description": job.description,
+#         "form_id": str(job.form_source_id),
+#         "created_at": job.created_at,
+#         "total_candidates": len(candidates),
+#         "candidates": candidates,
+#     })
+
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def recent_job_searches(request, form_id):
@@ -219,11 +317,74 @@ def job_search_history(request, form_id):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
+def recent_csv_job_searches(request, import_id):
+    csv_import = get_object_or_404(
+        CSVImport,
+        id=import_id,
+        user=request.user,
+        status=CSVImport.Status.COMPLETED,
+    )
+
+    jobs = (
+        Job.objects
+        .filter(csv_import=csv_import)
+        .order_by("-created_at")[:2]
+    )
+
+    data = [
+        {
+            "job_id": job.id,
+            "title": job.title,
+            "created_at": job.created_at,
+            "total_candidates": job.candidate_matches.count(),
+        }
+        for job in jobs
+    ]
+
+    return Response({"searches": data})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def csv_job_search_history(request, import_id):
+    csv_import = get_object_or_404(
+        CSVImport,
+        id=import_id,
+        user=request.user,
+        status=CSVImport.Status.COMPLETED,
+    )
+
+    jobs = (
+        Job.objects
+        .filter(csv_import=csv_import)
+        .order_by("-created_at")
+    )
+
+    data = [
+        {
+            "job_id": job.id,
+            "title": job.title,
+            "created_at": job.created_at,
+            "total_candidates": job.candidate_matches.count(),
+        }
+        for job in jobs
+    ]
+
+    return Response({"searches": data})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def historical_job_results(request, job_id):
     job = get_object_or_404(
-        Job.objects.select_related("form_source__integration"),
+        Job.objects.select_related(
+            "form_source__integration",
+            "csv_import",
+        ).filter(
+            Q(form_source__integration__user=request.user)
+            | Q(csv_import__user=request.user)
+        ),
         id=job_id,
-        form_source__integration__user=request.user,
     )
 
     matches = (
@@ -244,12 +405,18 @@ def historical_job_results(request, job_id):
         for match in matches
     ]
 
-    return Response({
+    response_data = {
         "job_id": job.id,
         "title": job.title,
         "job_description": job.description,
-        "form_id": str(job.form_source_id),
         "created_at": job.created_at,
         "total_candidates": len(candidates),
         "candidates": candidates,
-    })
+    }
+
+    if job.form_source_id:
+        response_data["form_id"] = str(job.form_source_id)
+    else:
+        response_data["csv_import_id"] = job.csv_import_id
+
+    return Response(response_data)
