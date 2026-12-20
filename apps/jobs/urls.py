@@ -16,6 +16,18 @@ urlpatterns = [
         views.job_search_history,
         name="job-search-history",
     ),
+    # CSV job history
+    path(
+        "csv-imports/<int:import_id>/jobs/recent/",
+        views.recent_csv_job_searches,
+        name="recent-csv-job-searches",
+    ),
+
+    path(
+        "csv-imports/<int:import_id>/jobs/history/",
+        views.csv_job_search_history,
+        name="csv-job-search-history",
+    ),
 
     path(
         "jobs/<int:job_id>/results/",
