@@ -1022,6 +1022,40 @@ const connectGoogleAccount = async () => {
                       <span>Uploading and processing CSV...</span>
                     )}
                   </div>
+                  <div className="csv-import-history">
+                    <h3>Import history</h3>
+
+                    {csvImportsLoading ? (
+                      <p className="csv-history-empty">Loading import history...</p>
+                    ) : csvImports.length === 0 ? (
+                      <p className="csv-history-empty">
+                        No CSV imports yet. Your uploaded files will appear here.
+                      </p>
+                    ) : (
+                      <div className="csv-import-list">
+                        {csvImports.map((item) => (
+                          <div className="csv-import-item" key={item.import_id}>
+                            <div className="csv-import-info">
+                              <strong>{item.filename}</strong>
+                              <span>
+                                {new Date(item.created_at).toLocaleString()}
+                              </span>
+                            </div>
+
+                            <div className="csv-import-stats">
+                              <span>{item.total_rows} rows</span>
+                              <span>{item.processed_rows} processed</span>
+                              <span>{item.skipped_rows} skipped</span>
+                            </div>
+
+                            <span className={`csv-import-status ${item.status.toLowerCase()}`}>
+                              {item.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
             </section>
           </>
