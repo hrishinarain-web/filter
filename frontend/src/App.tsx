@@ -469,7 +469,7 @@ const connectGoogleAccount = async () => {
   };
 
   // Fetch the latest two JD searches for a form
-  async function fetchRecentSearches(importId:  string) {
+  async function fetchRecentSearches(formId:  string) {
     // try {
     //   setHistoryError("");
 
@@ -487,7 +487,7 @@ const connectGoogleAccount = async () => {
       setHistoryLoading(true);
 
       const response = await api.get(
-        `/csv-imports/${importId}/jobs/recent/`
+        `/csv-imports/${formId}/jobs/recent/`
       );
 
       setRecentSearches(response.data.searches || []);
