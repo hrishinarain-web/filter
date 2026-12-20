@@ -66,74 +66,74 @@ def backfill_search_vectors():
 
 
 
-def keyword_search(query, limit=100):
+# def keyword_search(query, limit=100):
 
-    terms = query.split()
+#     terms = query.split()
 
-    if not terms:
-        return ResumeChunk.objects.none()
+#     if not terms:
+#         return ResumeChunk.objects.none()
 
-    # Construct OR-based tsquery
-    search_query_string = " | ".join(
-        f"'{term}'"
-        for term in terms
-    )
+#     # Construct OR-based tsquery
+#     search_query_string = " | ".join(
+#         f"'{term}'"
+#         for term in terms
+#     )
 
-    search_query = SearchQuery(
-        search_query_string,
-        search_type="raw",
-        config="english"
-    )
+#     search_query = SearchQuery(
+#         search_query_string,
+#         search_type="raw",
+#         config="english"
+#     )
 
-    results = (
-        ResumeChunk.objects
-        .filter(search_vector=search_query)
-        .annotate(
-            rank=SearchRank(
-                F("search_vector"),
-                search_query
-            )
-        )
-        .order_by("-rank")[:limit]
-    )
+#     results = (
+#         ResumeChunk.objects
+#         .filter(search_vector=search_query)
+#         .annotate(
+#             rank=SearchRank(
+#                 F("search_vector"),
+#                 search_query
+#             )
+#         )
+#         .order_by("-rank")[:limit]
+#     )
 
-    return results
-
-
+#     return results
 
 
-def keyword_search(query, limit=100, form_source_id=None):
-    terms = query.split()
 
-    if not terms:
-        return ResumeChunk.objects.none()
 
-    search_query_string = " | ".join(
-        f"'{term}'" for term in terms
-    )
+# def keyword_search(query, limit=100, form_source_id=None):
+#     terms = query.split()
 
-    search_query = SearchQuery(
-        search_query_string,
-        search_type="raw",
-        config="english"
-    )
+#     if not terms:
+#         return ResumeChunk.objects.none()
 
-    results = ResumeChunk.objects.filter(
-        search_vector=search_query
-    )
+#     search_query_string = " | ".join(
+#         f"'{term}'" for term in terms
+#     )
 
-    if form_source_id is not None:
-        results = results.filter(
-            resume__candidate__form_source_id=form_source_id
-        )
+#     search_query = SearchQuery(
+#         search_query_string,
+#         search_type="raw",
+#         config="english"
+#     )
 
-    return (
-        results
-        .annotate(
-            rank=SearchRank(F("search_vector"), search_query)
-        )
-        .order_by("-rank")[:limit]
-    )
+#     results = ResumeChunk.objects.filter(
+#         search_vector=search_query
+#     )
+
+#     if form_source_id is not None:
+#         results = results.filter(
+#             resume__candidate__form_source_id=form_source_id
+#         )
+
+#     return (
+#         results
+#         .annotate(
+#             rank=SearchRank(F("search_vector"), search_query)
+#         )
+#         .order_by("-rank")[:limit]
+#     )
 
 
 def keyword_search(
@@ -250,51 +250,51 @@ def search_candidates(
 
 
 
-def semantic_search(query, limit=100):
+# def semantic_search(query, limit=100):
 
-    # Generate JD embedding
-    # query_embedding = embedding_model.encode(query).tolist()
+#     # Generate JD embedding
+#     # query_embedding = embedding_model.encode(query).tolist()
 
-    model = get_embedding_model()
-    query_embedding = model.encode(query).tolist()
+#     model = get_embedding_model()
+#     query_embedding = model.encode(query).tolist()
 
-    results = (
-        ResumeChunk.objects
-        .exclude(embedding__isnull=True)
-        .annotate(
-            distance=CosineDistance(
-                "embedding",
-                query_embedding
-            )
-        )
-        .order_by("distance")[:limit]
-    )
+#     results = (
+#         ResumeChunk.objects
+#         .exclude(embedding__isnull=True)
+#         .annotate(
+#             distance=CosineDistance(
+#                 "embedding",
+#                 query_embedding
+#             )
+#         )
+#         .order_by("distance")[:limit]
+#     )
 
-    return results
-
-
+#     return results
 
 
-def semantic_search(query, limit=100, form_source_id=None):
-    model = get_embedding_model()
-    query_embedding = model.encode(query).tolist()
 
-    results = ResumeChunk.objects.exclude(
-        embedding__isnull=True
-    )
 
-    if form_source_id is not None:
-        results = results.filter(
-            resume__candidate__form_source_id=form_source_id
-        )
+# def semantic_search(query, limit=100, form_source_id=None):
+#     model = get_embedding_model()
+#     query_embedding = model.encode(query).tolist()
 
-    return (
-        results
-        .annotate(
-            distance=CosineDistance("embedding", query_embedding)
-        )
-        .order_by("distance")[:limit]
-    )
+#     results = ResumeChunk.objects.exclude(
+#         embedding__isnull=True
+#     )
+
+#     if form_source_id is not None:
+#         results = results.filter(
+#             resume__candidate__form_source_id=form_source_id
+#         )
+
+#     return (
+#         results
+#         .annotate(
+#             distance=CosineDistance("embedding", query_embedding)
+#         )
+#         .order_by("distance")[:limit]
+#     )
 
 
 
@@ -394,64 +394,64 @@ def aggregate_candidate_scores(
 
 
 
-def search_candidates(query, limit=100):
+# def search_candidates(query, limit=100):
 
-    # 1. Semantic retrieval
-    semantic_results = list(
-        semantic_search(query, limit=100)
-    )
+#     # 1. Semantic retrieval
+#     semantic_results = list(
+#         semantic_search(query, limit=100)
+#     )
 
-    # 2. Keyword retrieval
-    keyword_results = list(
-        keyword_search(query, limit=100)
-    )
+#     # 2. Keyword retrieval
+#     keyword_results = list(
+#         keyword_search(query, limit=100)
+#     )
 
-    # 3. Reciprocal Rank Fusion
-    fused_results = reciprocal_rank_fusion(
-        semantic_results,
-        keyword_results
-    )
+#     # 3. Reciprocal Rank Fusion
+#     fused_results = reciprocal_rank_fusion(
+#         semantic_results,
+#         keyword_results
+#     )
 
-    # 4. Aggregate chunk scores by candidate
-    candidate_results = aggregate_candidate_scores(
-        fused_results,
-        top_chunks=3
-    )
+#     # 4. Aggregate chunk scores by candidate
+#     candidate_results = aggregate_candidate_scores(
+#         fused_results,
+#         top_chunks=3
+#     )
 
-    return candidate_results[:limit]
-
-
+#     return candidate_results[:limit]
 
 
-def search_candidates(query, limit=100, form_source_id=None):
 
-    semantic_results = list(
-        semantic_search(
-            query,
-            limit=100,
-            form_source_id=form_source_id
-        )
-    )
 
-    keyword_results = list(
-        keyword_search(
-            query,
-            limit=100,
-            form_source_id=form_source_id
-        )
-    )
+# def search_candidates(query, limit=100, form_source_id=None):
 
-    fused_results = reciprocal_rank_fusion(
-        semantic_results,
-        keyword_results
-    )
+#     semantic_results = list(
+#         semantic_search(
+#             query,
+#             limit=100,
+#             form_source_id=form_source_id
+#         )
+#     )
 
-    candidate_results = aggregate_candidate_scores(
-        fused_results,
-        top_chunks=3
-    )
+#     keyword_results = list(
+#         keyword_search(
+#             query,
+#             limit=100,
+#             form_source_id=form_source_id
+#         )
+#     )
 
-    return candidate_results[:limit]
+#     fused_results = reciprocal_rank_fusion(
+#         semantic_results,
+#         keyword_results
+#     )
+
+#     candidate_results = aggregate_candidate_scores(
+#         fused_results,
+#         top_chunks=3
+#     )
+
+#     return candidate_results[:limit]
 
 
 def update_search_vector(chunk_id):
