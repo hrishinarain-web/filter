@@ -272,6 +272,7 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
       window.history.replaceState({}, "", newUrl);
     }
     fetchForms();
+    fetchCSVImports();
   }, []);
 
 
