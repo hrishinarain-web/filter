@@ -708,53 +708,110 @@ const connectGoogleAccount = async () => {
   };
 
   // Rank candidates using a new job description
-  const rankCandidates = async (event: React.FormEvent) => {
-    event.preventDefault();
+  // const rankCandidates = async (event: React.FormEvent) => {
+  //   event.preventDefault();
 
-    if (!selectedForm) return;
+  //   if (!selectedForm) return;
 
-    try {
-      setRankingLoading(true);
-      setRankingError("");
-      setJobMessage("");
+  //   try {
+  //     setRankingLoading(true);
+  //     setRankingError("");
+  //     setJobMessage("");
 
-      setCandidates([]);
-      setResultsVisible(false);
+  //     setCandidates([]);
+  //     setResultsVisible(false);
 
-      setViewingHistoricalSearch(false);
-      setShowHistoricalJdModal(false);
+  //     setViewingHistoricalSearch(false);
+  //     setShowHistoricalJdModal(false);
 
-      setHistoricalJobTitle("");
-      setHistoricalJobDescription("");
+  //     setHistoricalJobTitle("");
+  //     setHistoricalJobDescription("");
 
-      setSelectedCandidate(null);
+  //     setSelectedCandidate(null);
 
-      const response = await api.post("/jobs/", {
-        title: jobTitle,
-        job_description: jobDescription,
-        form_id: selectedForm.form_id,
-      });
+  //     const response = await api.post("/jobs/", {
+  //       title: jobTitle,
+  //       job_description: jobDescription,
+  //       form_id: selectedForm.form_id,
+  //     });
 
-      setCandidates(response.data.candidates || []);
-      setResultsVisible(true);
+  //     setCandidates(response.data.candidates || []);
+  //     setResultsVisible(true);
 
-      setJobMessage(
-        `Found ${response.data.total_candidates} relevant candidates.`
-      );
+  //     setJobMessage(
+  //       `Found ${response.data.total_candidates} relevant candidates.`
+  //     );
 
+  //     await fetchRecentSearches(selectedForm.form_id);
+  //   } catch (err: any) {
+  //     console.error("Candidate ranking failed:", err);
+
+  //     setRankingError(
+  //       err.response?.data?.error ||
+  //         err.response?.data?.detail ||
+  //         "Unable to rank candidates. Please try again."
+  //     );
+  //   } finally {
+  //     setRankingLoading(false);
+  //   }
+  // };
+
+const rankCandidates = async (event: React.FormEvent) => {
+  event.preventDefault();
+
+  if (!selectedForm && !selectedCSVImport) return;
+
+  try {
+    setRankingLoading(true);
+    setRankingError("");
+    setJobMessage("");
+
+    setCandidates([]);
+    setResultsVisible(false);
+
+    setViewingHistoricalSearch(false);
+    setShowHistoricalJdModal(false);
+
+    setHistoricalJobTitle("");
+    setHistoricalJobDescription("");
+
+    setSelectedCandidate(null);
+
+    const payload = {
+      title: jobTitle,
+      job_description: jobDescription,
+      ...(selectedForm
+        ? { form_id: selectedForm.form_id }
+        : { csv_import_id: selectedCSVImport!.import_id }),
+    };
+
+    const response = await api.post("/jobs/", payload);
+
+    setCandidates(response.data.candidates || []);
+    setResultsVisible(true);
+
+    setJobMessage(
+      `Found ${response.data.total_candidates} relevant candidates.`
+    );
+
+    if (selectedForm) {
       await fetchRecentSearches(selectedForm.form_id);
-    } catch (err: any) {
-      console.error("Candidate ranking failed:", err);
-
-      setRankingError(
-        err.response?.data?.error ||
-          err.response?.data?.detail ||
-          "Unable to rank candidates. Please try again."
-      );
-    } finally {
-      setRankingLoading(false);
+    } else if (selectedCSVImport) {
+      await fetchRecentCSVSearches(selectedCSVImport.import_id);
     }
-  };
+  } catch (err: any) {
+    console.error("Candidate ranking failed:", err);
+
+    setRankingError(
+      err.response?.data?.error ||
+        err.response?.data?.detail ||
+        "Unable to rank candidates. Please try again."
+    );
+  } finally {
+    setRankingLoading(false);
+  }
+};
+
 
   // Fetch all JD searches for the selected form
   const fetchFullHistory = async () => {
@@ -1216,6 +1273,72 @@ const connectGoogleAccount = async () => {
                 {selectedCSVImport.status}
               </span>
             </div>
+
+              {!showFullHistory && !viewingHistoricalSearch && (
+                <section className="workspace-card ranking-card">
+                  <div className="card-icon google-star">
+                    ✦
+                  </div>
+
+                  <h2>Find matching candidates</h2>
+
+                  <p>
+                    Add a job description to rank candidates from this CSV import.
+                  </p>
+
+                  <form onSubmit={rankCandidates}>
+                    <div className="field">
+                      <label htmlFor="csv-job-title">Job title</label>
+
+                      <input
+                        id="csv-job-title"
+                        type="text"
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder="e.g. Backend Engineer"
+                        required
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="csv-job-description">
+                        Job description
+                      </label>
+
+                      <textarea
+                        id="csv-job-description"
+                        value={jobDescription}
+                        onChange={(e) => setJobDescription(e.target.value)}
+                        placeholder="Describe the role, required skills, experience, and qualifications..."
+                        rows={7}
+                        required
+                      />
+                    </div>
+
+                    <button
+                      className="primary-button rank-button"
+                      type="submit"
+                      disabled={
+                        rankingLoading ||
+                        selectedCSVImport.status !== "COMPLETED"
+                      }
+                    >
+                      {rankingLoading
+                        ? "Finding candidates..."
+                        : "Find Top 100 Candidates"}
+                    </button>
+                  </form>
+
+                  {jobMessage && (
+                    <div className="success-message">{jobMessage}</div>
+                  )}
+
+                  {rankingError && (
+                    <div className="error">{rankingError}</div>
+                  )}
+                </section>
+              )}
+
 
             {showFullHistory ? (
               <section className="full-history-view">
