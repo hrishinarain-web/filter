@@ -69,6 +69,7 @@ interface CandidateAnswer {
   };
 }
 
+
 interface CandidateDetails {
   candidate: Candidate;
   form_title: string;
@@ -84,6 +85,24 @@ interface CandidateDetails {
     id: number;
     file_name: string;
     google_drive_file_id: string | null;
+  }[];
+}
+interface CSVCandidateDetails {
+  candidate: {
+    id: number;
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+    created_at: string;
+  };
+  filename: string;
+  response: Record<string, any>;
+  question_titles: string[];
+  resumes: {
+    id: number;
+    file_name: string;
+    google_drive_file_id: string | null;
+    chunks_count: number;
   }[];
 }
 
@@ -166,6 +185,9 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
 
   const [selectedCandidate, setSelectedCandidate] =
     useState<CandidateDetails | null>(null);
+
+  const [selectedCSVCandidate, setSelectedCSVCandidate] =
+   useState<CSVCandidateDetails | null>(null);
 
   const [candidateDetailLoading, setCandidateDetailLoading] =
     useState(false);
@@ -922,6 +944,31 @@ const rankCandidates = async (event: React.FormEvent) => {
       setCandidateDetailLoading(false);
     }
   };
+  // Fetch CSV candidate details
+const openCSVCandidateDetails = async (candidateId: number) => {
+  if (!selectedCSVImport) return;
+
+  try {
+    setCandidateDetailLoading(true);
+    setCandidateDetailError("");
+    setSelectedCSVCandidate(null);
+
+    const response = await api.get(
+      `/csv/imports/${selectedCSVImport.import_id}/candidates/${candidateId}/`
+    );
+
+    setSelectedCSVCandidate(response.data);
+  } catch (err: any) {
+    console.error("Unable to load CSV candidate details:", err);
+
+    setCandidateDetailError(
+      err.response?.data?.error ||
+        "Unable to load candidate details."
+    );
+  } finally {
+    setCandidateDetailLoading(false);
+  }
+};
 
   // Logout
   const handleLogout = async () => {
@@ -1450,7 +1497,7 @@ const rankCandidates = async (event: React.FormEvent) => {
               </section>
             ) : null}
 
-              {resultsVisible && (
+              {!showFullHistory && resultsVisible && (
                 <section className="results-section">
                   <div className="section-heading">
                     <div>
@@ -1497,7 +1544,15 @@ const rankCandidates = async (event: React.FormEvent) => {
                               </td>
 
                               <td>
-                                {candidate.name || "Unnamed Candidate"}
+                                <button
+                                  type="button"
+                                  className="candidate-name-button"
+                                  onClick={() =>
+                                    openCSVCandidateDetails(candidate.candidate_id)
+                                  }
+                                >
+                                  {candidate.name || "Unnamed Candidate"}
+                                </button>
                               </td>
 
                               <td>{candidate.email || "—"}</td>
@@ -1980,7 +2035,15 @@ const rankCandidates = async (event: React.FormEvent) => {
                           </td>
 
                           <td>
-                            {candidate.name || "Unnamed Candidate"}
+                            <button
+                              type="button"
+                              className="candidate-name-button"
+                              onClick={() =>
+                                openCSVCandidateDetails(candidate.candidate_id)
+                              }
+                            >
+                              {candidate.name || "Unnamed Candidate"}
+                            </button>
                           </td>
 
                           <td>{candidate.email || "—"}</td>
