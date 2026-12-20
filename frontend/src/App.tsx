@@ -253,6 +253,39 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
       setCsvImportsLoading(false);
     }
   };
+  
+  const uploadCSV = async (file: File) => {
+    try {
+      setCsvUploadLoading(true);
+      setError("");
+      setMessage("");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await api.post(
+        "/integrations/csv/import/",
+        formData
+      );
+
+      const stats = response.data.stats;
+
+      setMessage(
+        `CSV processed successfully. ${stats.resumes_processed} resumes processed, ${stats.rows_skipped} rows skipped.`
+      );
+
+      await fetchCSVImports();
+    } catch (err: any) {
+      console.error("CSV upload failed:", err);
+
+      setError(
+        err.response?.data?.error ||
+        "Unable to upload and process the CSV file."
+      );
+    } finally {
+      setCsvUploadLoading(false);
+    }
+  };
 
   useEffect(() => {
 
