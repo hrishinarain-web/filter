@@ -145,6 +145,7 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
   }, [profileOpen]);
   const [forms, setForms] = useState<GoogleForm[]>([]);
   const [csvImports, setCsvImports] = useState<CSVImport[]>([]);
+  const [showAllCSVImports, setShowAllCSVImports] = useState(false);
   const [selectedCSVImportId, setSelectedCSVImportId] = useState("");
 
   const selectedCSVImport = csvImports.find(
@@ -1236,7 +1237,10 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                       </p>
                     ) : (
                       <div className="csv-import-list">
-                        {csvImports.map((item) => (
+                        {(showAllCSVImports
+                            ? csvImports
+                            : csvImports.slice(0, 2)
+                          ).map((item) => (
                           <button
                             type="button"
                             className="csv-import-item"
@@ -1261,7 +1265,19 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                             </span>
                           </button>
                         ))}
+                        {csvImports.length > 2 && (
+                          <button
+                            type="button"
+                            className="history-toggle"
+                            onClick={() =>
+                              setShowAllCSVImports((prev) => !prev)
+                            }
+                          >
+                            {showAllCSVImports ? "Show less ↑" : "Show more ↓"}
+                          </button>
+                        )}
                       </div>
+                      
                     )}
                   </div>
                 </div>
