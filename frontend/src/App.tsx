@@ -973,7 +973,7 @@ const connectGoogleAccount = async () => {
       </header>
 
       <main className="main">
-        {!selectedForm ? (
+        {!selectedForm && !selectedCSVImport ?  (
           <>
             <section className="dashboard-intro">
               <div>
@@ -1133,18 +1133,11 @@ const connectGoogleAccount = async () => {
                     ) : (
                       <div className="csv-import-list">
                         {csvImports.map((item) => (
-                          <div
+                          <button
+                            type="button"
                             className="csv-import-item"
                             key={item.import_id}
-                            role="button"
-                            tabIndex={0}
                             onClick={() => openCSVWorkspace(item.import_id)}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                openCSVWorkspace(item.import_id);
-                              }
-                            }}
                           >
                             <div className="csv-import-info">
                               <strong>{item.filename}</strong>
@@ -1162,7 +1155,7 @@ const connectGoogleAccount = async () => {
                             <span className={`csv-import-status ${item.status.toLowerCase()}`}>
                               {item.status}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -1334,7 +1327,7 @@ const connectGoogleAccount = async () => {
               </section>
             ) : null}
           </section>
-        ) : (
+        ) : selectedForm ? (
           <section className="workspace">
            <button
               className="back-button"
@@ -1972,7 +1965,7 @@ const connectGoogleAccount = async () => {
               </section>
             )}
           </section>
-        )}
+        ): null}
       </main>
 
       {/* Historical job description modal */}
