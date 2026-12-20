@@ -29,6 +29,11 @@ from .services.token_encryption import encrypt_token
 
 
 
+
+
+from .models import CSVImport
+
+
 from rest_framework.decorators import parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser
 
@@ -569,3 +574,31 @@ def upload_csv_import(request):
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_csv_imports(request):
+    imports = CSVImport.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
+
+    data = [
+        {
+            "import_id": str(csv_import.id),
+            "filename": csv_import.original_filename,
+            "status": csv_import.status,
+            "total_rows": csv_import.total_rows,
+            "processed_rows": csv_import.processed_rows,
+            "skipped_rows": csv_import.skipped_rows,
+            "created_at": csv_import.created_at,
+            "updated_at": csv_import.updated_at,
+        }
+        for csv_import in imports
+    ]
+
+    return Response({
+        "total_imports": len(data),
+        "imports": data,
+    })

@@ -43,6 +43,11 @@ urlpatterns = [
         views.upload_csv_import,
         name="csv-import-upload",
     ),
+    path(
+        "csv/imports/",
+        views.list_csv_imports, 
+        name="csv-import-list",
+    ),
 
 
 ]
