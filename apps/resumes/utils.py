@@ -136,6 +136,118 @@ def keyword_search(query, limit=100, form_source_id=None):
     )
 
 
+def keyword_search(
+    query,
+    limit=100,
+    form_source_id=None,
+    csv_import_id=None,
+):
+    terms = query.split()
+
+    if not terms:
+        return ResumeChunk.objects.none()
+
+    search_query_string = " | ".join(
+        f"'{term}'" for term in terms
+    )
+
+    search_query = SearchQuery(
+        search_query_string,
+        search_type="raw",
+        config="english"
+    )
+
+    results = ResumeChunk.objects.filter(
+        search_vector=search_query
+    )
+
+    if form_source_id is not None:
+        results = results.filter(
+            resume__candidate__form_source_id=form_source_id
+        )
+
+    if csv_import_id is not None:
+        results = results.filter(
+            resume__candidate__csv_import_id=csv_import_id
+        )
+
+    return (
+        results
+        .annotate(
+            rank=SearchRank(F("search_vector"), search_query)
+        )
+        .order_by("-rank")[:limit]
+    )
+
+
+def semantic_search(
+    query,
+    limit=100,
+    form_source_id=None,
+    csv_import_id=None,
+):
+    model = get_embedding_model()
+    query_embedding = model.encode(query).tolist()
+
+    results = ResumeChunk.objects.exclude(
+        embedding__isnull=True
+    )
+
+    if form_source_id is not None:
+        results = results.filter(
+            resume__candidate__form_source_id=form_source_id
+        )
+
+    if csv_import_id is not None:
+        results = results.filter(
+            resume__candidate__csv_import_id=csv_import_id
+        )
+
+    return (
+        results
+        .annotate(
+            distance=CosineDistance("embedding", query_embedding)
+        )
+        .order_by("distance")[:limit]
+    )
+
+
+def search_candidates(
+    query,
+    limit=100,
+    form_source_id=None,
+    csv_import_id=None,
+):
+    semantic_results = list(
+        semantic_search(
+            query,
+            limit=100,
+            form_source_id=form_source_id,
+            csv_import_id=csv_import_id,
+        )
+    )
+
+    keyword_results = list(
+        keyword_search(
+            query,
+            limit=100,
+            form_source_id=form_source_id,
+            csv_import_id=csv_import_id,
+        )
+    )
+
+    fused_results = reciprocal_rank_fusion(
+        semantic_results,
+        keyword_results
+    )
+
+    candidate_results = aggregate_candidate_scores(
+        fused_results,
+        top_chunks=3
+    )
+
+    return candidate_results[:limit]
+
 
 
 def semantic_search(query, limit=100):
@@ -352,3 +464,4 @@ def update_search_vector(chunk_id):
             config="english"
         )
     )
+

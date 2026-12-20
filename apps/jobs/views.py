@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.jobs.models import Job, JobCandidateMatch
-from apps.integrations.models import FormSource
+from apps.integrations.models import FormSource, CSVImport
 from django.shortcuts import get_object_or_404
 
 from apps.candidates.models import Candidate
@@ -17,32 +17,60 @@ def create_job(request):
     title = request.data.get("title", "").strip()
     description = request.data.get("job_description", "").strip()
     form_id = request.data.get("form_id")
+    csv_import_id = request.data.get("csv_import_id")
 
-    if not title or not description or not form_id:
+    if not title or not description :
         return Response(
             {
-                "error": "title, job_description and form_id are required."
+                "error": "title, job_description  are required."
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    form_source = FormSource.objects.filter(
-        id=form_id,
-        integration__user=request.user,
-        is_active=True,
-    ).first()
-
-    if not form_source:
+    if bool(form_id) == bool(csv_import_id):
         return Response(
-            {"error": "Active Google Form not found."},
-            status=status.HTTP_404_NOT_FOUND,
+            {
+                "error": "Provide either form_id or csv_import_id, not both."
+            },
+            status=status.HTTP_400_BAD_REQUEST,
         )
+
+    form_source = None
+    csv_import = None
+
+    if form_id:
+
+        form_source = FormSource.objects.filter(
+            id=form_id,
+            integration__user=request.user,
+            is_active=True,
+        ).first()
+
+        if not form_source:
+            return Response(
+                {"error": "Active Google Form not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+    else:
+        csv_import = CSVImport.objects.filter(
+            id=csv_import_id,
+            user=request.user,
+            status=CSVImport.Status.COMPLETED,
+        ).first()
+
+        if not csv_import:
+            return Response(
+                {"error": "Completed CSV import not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
     # Create the job only once.
     job = Job.objects.create(
         title=title,
         description=description,
         form_source=form_source,
+        csv_import=csv_import,
         required_skills=request.data.get("required_skills", []),
         preferred_skills=request.data.get("preferred_skills", []),
         minimum_experience=request.data.get("minimum_experience", 0),
@@ -52,16 +80,22 @@ def create_job(request):
     ranked_candidates = search_candidates(
         description,
         limit=100,
-        form_source_id=form_source.id,
+        form_source_id=form_source.id if form_source else None,
+        csv_import_id=csv_import.id if csv_import else None,
     )
 
     candidate_ids = [
         candidate_id for candidate_id, score in ranked_candidates
     ]
+    candidate_filter = (
+        {"form_source_id": form_source.id}
+        if form_source
+        else {"csv_import_id": csv_import.id}
+    )
 
     candidates = Candidate.objects.filter(
         id__in=candidate_ids,
-        form_source_id=form_source.id,
+        **candidate_filter
     )
 
     candidates_map = {
@@ -99,18 +133,27 @@ def create_job(request):
         )
         for rank, result in enumerate(results, start=1)
     ])
+    response_data = {
+        "message": "Job created and candidates ranked successfully.",
+        "job_id": job.id,
+        "title": job.title,
+        "total_candidates": len(results),
+        "candidates": results,
+    }
+
+    if form_source:
+        response_data["form_id"] = str(form_source.id)
+    else:
+        response_data["csv_import_id"] = csv_import.id
 
     return Response(
-        {
-            "message": "Job created and candidates ranked successfully.",
-            "job_id": job.id,
-            "title": job.title,
-            "form_id": str(form_source.id),
-            "total_candidates": len(results),
-            "candidates": results,
-        },
+        response_data,
         status=status.HTTP_201_CREATED,
     )
+
+
+
+        
 
 
 
