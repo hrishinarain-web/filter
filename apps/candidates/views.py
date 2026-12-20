@@ -8,6 +8,7 @@ from apps.candidates.models import Candidate
 from apps.integrations.services.forms_service import (
     fetch_form_response_details,
 )
+from apps.integrations.models import CSVImport
 
 
 @api_view(["GET"])
@@ -128,3 +129,111 @@ def candidate_details(request, form_id, candidate_id):
             {"error": "Unable to retrieve this candidate's Google Form response."},
             status=status.HTTP_502_BAD_GATEWAY,
         )
+
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_csv_candidates(request, import_id):
+
+    
+
+    csv_import = CSVImport.objects.filter(
+        id=import_id,
+        user=request.user,
+    ).first()
+
+    if not csv_import:
+        return Response(
+            {"error": "CSV import not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    candidates = Candidate.objects.filter(
+        csv_import=csv_import
+    ).prefetch_related("resumes").order_by("-created_at")
+
+    results = []
+
+    for candidate in candidates:
+        resumes = []
+
+        for resume in candidate.resumes.all():
+            resumes.append({
+                "id": resume.id,
+                "file_name": "Resume PDF",
+                "created_at": resume.created_at,
+                "google_drive_file_id": resume.google_drive_file_id,
+                "chunks_count": resume.chunks.count(),
+            })
+
+        results.append({
+            "id": candidate.id,
+            "name": candidate.name,
+            "email": candidate.email,
+            "phone": candidate.phone,
+            "created_at": candidate.created_at,
+            "resumes": resumes,
+        })
+
+    return Response({
+        "import_id": str(csv_import.id),
+        "filename": csv_import.original_filename,
+        "total_candidates": len(results),
+        "candidates": results,
+    })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def csv_candidate_details(request, import_id, candidate_id):
+
+    
+
+    csv_import = CSVImport.objects.filter(
+        id=import_id,
+        user=request.user,
+    ).first()
+
+    if not csv_import:
+        return Response(
+            {"error": "CSV import not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    candidate = Candidate.objects.filter(
+        id=candidate_id,
+        csv_import=csv_import,
+    ).prefetch_related("resumes").first()
+
+    if not candidate:
+        return Response(
+            {"error": "Candidate not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    resumes = []
+
+    for resume in candidate.resumes.all():
+        resumes.append({
+            "id": resume.id,
+            "file_name": "Resume PDF",
+            "google_drive_file_id": resume.google_drive_file_id,
+            "chunks_count": resume.chunks.count(),
+        })
+
+    response_data = candidate.source_response_data or {}
+
+    return Response({
+        "candidate": {
+            "id": candidate.id,
+            "name": candidate.name,
+            "email": candidate.email,
+            "phone": candidate.phone,
+            "created_at": candidate.created_at,
+        },
+        "filename": csv_import.original_filename,
+        "response": response_data,
+        "question_titles": list(response_data.keys()),
+        "resumes": resumes,
+    })
