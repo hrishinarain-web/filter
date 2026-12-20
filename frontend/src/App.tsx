@@ -469,35 +469,52 @@ const connectGoogleAccount = async () => {
   };
 
   // Fetch the latest two JD searches for a form
-  async function fetchRecentSearches(formId:  string) {
-    // try {
-    //   setHistoryError("");
+  // async function fetchRecentSearches(formId:  string) {
+  //   // try {
+  //   //   setHistoryError("");
 
-    //   const response = await api.get(
-    //     `/forms/${formId}/jobs/recent/`
-    //   );
+  //   //   const response = await api.get(
+  //   //     `/forms/${formId}/jobs/recent/`
+  //   //   );
 
-    //   setRecentSearches(response.data.searches || []);
-    // } catch (err) {
-    //   console.error("Unable to load recent searches:", err);
-    //   setHistoryError("Unable to load recent searches.");
-    // }
-    try {
-      setHistoryError("");
-      setHistoryLoading(true);
+  //   //   setRecentSearches(response.data.searches || []);
+  //   // } catch (err) {
+  //   //   console.error("Unable to load recent searches:", err);
+  //   //   setHistoryError("Unable to load recent searches.");
+  //   // }
+  //   try {
+  //     setHistoryError("");
+  //     setHistoryLoading(true);
 
-      const response = await api.get(
-        `/csv-imports/${formId}/jobs/recent/`
-      );
+  //     const response = await api.get(
+  //       `/csv-imports/${formId}/jobs/recent/`
+  //     );
 
-      setRecentSearches(response.data.searches || []);
-    } catch (err) {
-      console.error("Unable to load recent CSV searches:", err);
-      setHistoryError("Unable to load recent searches.");
-    } finally {
-      setHistoryLoading(false);
-    }
+  //     setRecentSearches(response.data.searches || []);
+  //   } catch (err) {
+  //     console.error("Unable to load recent CSV searches:", err);
+  //     setHistoryError("Unable to load recent searches.");
+  //   } finally {
+  //     setHistoryLoading(false);
+  //   }
+  // }
+  async function fetchRecentSearches(formId: string) {
+  try {
+    setHistoryError("");
+    setHistoryLoading(true);
+
+    const response = await api.get(
+      `/forms/${formId}/jobs/recent/`
+    );
+
+    setRecentSearches(response.data.searches || []);
+  } catch (err) {
+    console.error("Unable to load recent form searches:", err);
+    setHistoryError("Unable to load recent searches.");
+  } finally {
+    setHistoryLoading(false);
   }
+}
   async function fetchRecentCSVSearches(importId: string) {
   try {
     setHistoryError("");
@@ -542,7 +559,7 @@ const connectGoogleAccount = async () => {
 
   // Open a form workspace
   const openWorkspace = (formId: string) => {
-    setSelectedFormId("formId");
+    setSelectedFormId(formId);
     setSelectedCSVImportId("");
 
     setJobTitle("");
