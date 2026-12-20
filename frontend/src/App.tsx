@@ -126,6 +126,11 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
   }, [profileOpen]);
   const [forms, setForms] = useState<GoogleForm[]>([]);
   const [csvImports, setCsvImports] = useState<CSVImport[]>([]);
+  const [selectedCSVImportId, setSelectedCSVImportId] = useState("");
+
+  const selectedCSVImport = csvImports.find(
+    (item) => item.import_id === selectedCSVImportId
+  );
   const [csvImportsLoading, setCsvImportsLoading] = useState(true);
   const [csvUploadLoading, setCsvUploadLoading] = useState(false);
   const [googleAccount, setGoogleAccount] = useState<GoogleAccount>({
@@ -464,24 +469,81 @@ const connectGoogleAccount = async () => {
   };
 
   // Fetch the latest two JD searches for a form
-  async function fetchRecentSearches(formId: string) {
+  async function fetchRecentSearches(importId:  string) {
+    // try {
+    //   setHistoryError("");
+
+    //   const response = await api.get(
+    //     `/forms/${formId}/jobs/recent/`
+    //   );
+
+    //   setRecentSearches(response.data.searches || []);
+    // } catch (err) {
+    //   console.error("Unable to load recent searches:", err);
+    //   setHistoryError("Unable to load recent searches.");
+    // }
     try {
       setHistoryError("");
+      setHistoryLoading(true);
 
       const response = await api.get(
-        `/forms/${formId}/jobs/recent/`
+        `/csv-imports/${importId}/jobs/recent/`
       );
 
       setRecentSearches(response.data.searches || []);
     } catch (err) {
-      console.error("Unable to load recent searches:", err);
+      console.error("Unable to load recent CSV searches:", err);
       setHistoryError("Unable to load recent searches.");
+    } finally {
+      setHistoryLoading(false);
     }
   }
+  async function fetchRecentCSVSearches(importId: string) {
+  try {
+    setHistoryError("");
+    setHistoryLoading(true);
+
+    const response = await api.get(
+      `/csv-imports/${importId}/jobs/recent/`
+    );
+
+    setRecentSearches(response.data.searches || []);
+  } catch (err) {
+    console.error("Unable to load recent CSV searches:", err);
+    setHistoryError("Unable to load recent searches.");
+  } finally {
+    setHistoryLoading(false);
+  }
+}
+  function openCSVWorkspace(importId: string) {
+  setSelectedFormId("");
+  setSelectedCSVImportId(importId);
+
+  // Clear previous workspace data
+  setCandidates([]);
+  setResultsVisible(false);
+  setRecentSearches([]);
+  setFullHistory([]);
+  setShowFullHistory(false);
+  setViewingHistoricalSearch(false);
+
+  // Clear previous historical job details
+  setHistoricalJobTitle("");
+  setHistoricalJobDescription("");
+  setShowHistoricalJdModal(false);
+
+  setSelectedCandidate(null);
+  setJobMessage("");
+  setCandidateDetailError("");
+
+  // Load recent searches for this CSV import
+  fetchRecentCSVSearches(importId);
+}
 
   // Open a form workspace
   const openWorkspace = (formId: string) => {
-    setSelectedFormId(formId);
+    setSelectedFormId("formId");
+    setSelectedCSVImportId("");
 
     setJobTitle("");
     setJobDescription("");
@@ -511,6 +573,7 @@ const connectGoogleAccount = async () => {
   // Close workspace
   const closeWorkspace = () => {
     setSelectedFormId("");
+    setSelectedCSVImportId("");
 
     setCandidates([]);
     setResultsVisible(false);
@@ -697,6 +760,25 @@ const connectGoogleAccount = async () => {
       setHistoryLoading(false);
     }
   };
+
+  async function fetchFullCSVHistory(importId: string) {
+    try {
+      setHistoryError("");
+      setHistoryLoading(true);
+
+      const response = await api.get(
+        `/csv-imports/${importId}/jobs/history/`
+      );
+
+      setFullHistory(response.data.searches || []);
+      setShowFullHistory(true);
+    } catch (err) {
+      console.error("Unable to load full CSV search history:", err);
+      setHistoryError("Unable to load complete search history.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
 
   // Open the saved results of an earlier JD search
   const openHistoricalSearch = async (jobId: number) => {
@@ -1034,7 +1116,19 @@ const connectGoogleAccount = async () => {
                     ) : (
                       <div className="csv-import-list">
                         {csvImports.map((item) => (
-                          <div className="csv-import-item" key={item.import_id}>
+                          <div
+                            className="csv-import-item"
+                            key={item.import_id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => openCSVWorkspace(item.import_id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openCSVWorkspace(item.import_id);
+                              }
+                            }}
+                          >
                             <div className="csv-import-info">
                               <strong>{item.filename}</strong>
                               <span>
@@ -1059,6 +1153,170 @@ const connectGoogleAccount = async () => {
                 </div>
             </section>
           </>
+                ) : selectedCSVImport ? (
+          <section className="workspace">
+            <button
+              className="back-button"
+              onClick={() => {
+                if (viewingHistoricalSearch) {
+                  setCandidates([]);
+                  setResultsVisible(false);
+                  setViewingHistoricalSearch(false);
+                  setShowHistoricalJdModal(false);
+                  setHistoricalJobTitle("");
+                  setHistoricalJobDescription("");
+                  setSelectedCandidate(null);
+                  setJobMessage("");
+                  setCandidateDetailError("");
+                  return;
+                }
+
+                if (showFullHistory) {
+                  setShowFullHistory(false);
+                  return;
+                }
+
+                closeWorkspace();
+              }}
+            >
+              {viewingHistoricalSearch
+                ? "← Back to CSV history"
+                : showFullHistory
+                  ? "← Back to CSV workspace"
+                  : "← Back to imports"}
+            </button>
+
+            <div className="workspace-heading">
+              <div>
+                <p className="eyebrow">CSV IMPORT WORKSPACE</p>
+                <h1>{selectedCSVImport.filename}</h1>
+                <p>
+                  View previous job description searches and their saved
+                  candidate rankings for this CSV import.
+                </p>
+              </div>
+
+              <span
+                className={`status-pill ${
+                  selectedCSVImport.status === "COMPLETED"
+                    ? "status-active"
+                    : "status-inactive"
+                }`}
+              >
+                {selectedCSVImport.status}
+              </span>
+            </div>
+
+            {showFullHistory ? (
+              <section className="full-history-view">
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">SEARCH ARCHIVE</p>
+                    <h2>All job description searches</h2>
+                    <p>
+                      Open a previous search to view its saved ranking results.
+                    </p>
+                  </div>
+                </div>
+
+                {historyError && (
+                  <div className="error">{historyError}</div>
+                )}
+
+                {historyLoading ? (
+                  <div className="empty-state">
+                    Loading search history...
+                  </div>
+                ) : fullHistory.length === 0 ? (
+                  <div className="empty-state">
+                    No previous searches found for this CSV import.
+                  </div>
+                ) : (
+                  <div className="full-history-list">
+                    {fullHistory.map((search) => (
+                      <button
+                        key={search.job_id}
+                        className="full-history-item"
+                        onClick={() =>
+                          openHistoricalSearch(search.job_id)
+                        }
+                      >
+                        <div>
+                          <h3>{search.title}</h3>
+                          <p>
+                            {new Date(search.created_at).toLocaleString()}
+                            {" · "}
+                            {search.total_candidates} candidates
+                          </p>
+                        </div>
+                        <span>View results →</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ) : !viewingHistoricalSearch ? (
+              <section className="search-history-section">
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">PREVIOUS SEARCHES</p>
+                    <h2>Recent Searches</h2>
+                    <p>
+                      Your latest job description searches for this CSV import.
+                    </p>
+                  </div>
+
+                  <button
+                    className="secondary-button"
+                    onClick={() =>
+                      fetchFullCSVHistory(selectedCSVImport.import_id)
+                    }
+                    disabled={historyLoading}
+                  >
+                    {historyLoading
+                      ? "Loading..."
+                      : "Show Full History →"}
+                  </button>
+                </div>
+
+                {historyError && (
+                  <div className="error">{historyError}</div>
+                )}
+
+                {historyLoading ? (
+                  <div className="empty-state">
+                    Loading recent searches...
+                  </div>
+                ) : recentSearches.length === 0 ? (
+                  <div className="empty-state">
+                    No previous searches found for this CSV import.
+                  </div>
+                ) : (
+                  <div className="recent-search-list">
+                    {recentSearches.slice(0, 2).map((search) => (
+                      <button
+                        key={search.job_id}
+                        className="recent-search-card"
+                        onClick={() =>
+                          openHistoricalSearch(search.job_id)
+                        }
+                      >
+                        <div>
+                          <h3>{search.title}</h3>
+                          <p>
+                            {new Date(search.created_at).toLocaleString()}
+                            {" · "}
+                            {search.total_candidates} candidates
+                          </p>
+                        </div>
+                        <span>View results →</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ) : null}
+          </section>
         ) : (
           <section className="workspace">
            <button
