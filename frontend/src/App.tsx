@@ -1571,6 +1571,96 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                   )}
                 </section>
               )}
+                          {candidateDetailLoading && (
+              <div className="empty-state">
+                Loading candidate details...
+              </div>
+            )}
+
+            {candidateDetailError && (
+              <div className="error">{candidateDetailError}</div>
+            )}
+
+            {selectedCSVCandidate && (
+              <section className="workspace-card candidate-details">
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">CANDIDATE DETAILS</p>
+                    <h2>
+                      {selectedCSVCandidate.candidate.name ||
+                        "Unnamed Candidate"}
+                    </h2>
+                    <p>
+                      Original response from{" "}
+                      {selectedCSVCandidate.filename}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => setSelectedCSVCandidate(null)}
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="candidate-detail-meta">
+                  <p>
+                    <strong>Email:</strong>{" "}
+                    {selectedCSVCandidate.candidate.email || "—"}
+                  </p>
+                  <p>
+                    <strong>Phone:</strong>{" "}
+                    {selectedCSVCandidate.candidate.phone || "—"}
+                  </p>
+                </div>
+
+                <h3>Original CSV response</h3>
+
+                <div className="candidate-response-list">
+                  {Object.entries(
+                    selectedCSVCandidate.response || {}
+                  ).map(([question, answer]) => (
+                    <div
+                      className="candidate-response-item"
+                      key={question}
+                    >
+                      <strong>{question}</strong>
+                      <p>
+                        {answer === null ||
+                        answer === undefined ||
+                        answer === ""
+                          ? "No answer provided"
+                          : Array.isArray(answer)
+                            ? answer.join(", ")
+                            : typeof answer === "object"
+                              ? JSON.stringify(answer)
+                              : String(answer)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedCSVCandidate.resumes.length > 0 && (
+                  <>
+                    <h3>Uploaded resumes</h3>
+
+                    <div className="candidate-response-list">
+                      {selectedCSVCandidate.resumes.map((resume) => (
+                        <div
+                          className="candidate-response-item"
+                          key={resume.id}
+                        >
+                          <strong>{resume.file_name}</strong>
+                          <p>{resume.chunks_count} resume chunks processed</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
 
           </section>
         ) : selectedForm ? (
