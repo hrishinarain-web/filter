@@ -1038,49 +1038,49 @@ const openCSVCandidateDetails = async (candidateId: number) => {
   };
 
   // Form card
-  const renderFormCard = (form: GoogleForm) => (
-    <button
-      type="button"
-      className="form-card"
-      key={form.form_id}
-      onClick={() => openWorkspace(form.form_id)}
-    >
-      <div className="form-card-top">
-        <div className="form-icon">
-          <svg
-            width="23"
-            height="23"
-            viewBox="0 0 48 48"
-            aria-label="Google"
-            role="img"
-          >
-            <path fill="#4285F4" d="M48 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h13.47c-.6 2.96-2.27 5.48-4.73 7.18v6h7.68C44.92 37.78 48 31.7 48 24.55z"/>
-            <path fill="#34A853" d="M24 49c6.48 0 11.93-2.15 15.9-5.8l-7.68-6c-2.15 1.45-4.9 2.3-8.22 2.3-6.3 0-11.64-4.25-13.54-9.97H2.54v6.18C6.5 41.9 14.62 49 24 49z"/>
-            <path fill="#FBBC05" d="M10.46 29.53A14.4 14.4 0 0 1 9.7 24c0-1.92.33-3.77.76-5.53v-6.18H2.54A24 24 0 0 0 0 24c0 3.87.93 7.53 2.54 10.71l7.92-5.18z"/>
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.72 1.22 9.22 3.6l6.9-6.9C35.93 2.34 30.48 0 24 0 14.62 0 6.5 7.1 2.54 17.29l7.92 5.18C12.36 13.75 17.7 9.5 24 9.5z"/>
-          </svg>
-        </div>
+  // const renderFormCard = (form: GoogleForm) => (
+  //   <button
+  //     type="button"
+  //     className="form-card"
+  //     key={form.form_id}
+  //     onClick={() => openWorkspace(form.form_id)}
+  //   >
+  //     <div className="form-card-top">
+  //       <div className="form-icon">
+  //         <svg
+  //           width="23"
+  //           height="23"
+  //           viewBox="0 0 48 48"
+  //           aria-label="Google"
+  //           role="img"
+  //         >
+  //           <path fill="#4285F4" d="M48 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h13.47c-.6 2.96-2.27 5.48-4.73 7.18v6h7.68C44.92 37.78 48 31.7 48 24.55z"/>
+  //           <path fill="#34A853" d="M24 49c6.48 0 11.93-2.15 15.9-5.8l-7.68-6c-2.15 1.45-4.9 2.3-8.22 2.3-6.3 0-11.64-4.25-13.54-9.97H2.54v6.18C6.5 41.9 14.62 49 24 49z"/>
+  //           <path fill="#FBBC05" d="M10.46 29.53A14.4 14.4 0 0 1 9.7 24c0-1.92.33-3.77.76-5.53v-6.18H2.54A24 24 0 0 0 0 24c0 3.87.93 7.53 2.54 10.71l7.92-5.18z"/>
+  //           <path fill="#EA4335" d="M24 9.5c3.54 0 6.72 1.22 9.22 3.6l6.9-6.9C35.93 2.34 30.48 0 24 0 14.62 0 6.5 7.1 2.54 17.29l7.92 5.18C12.36 13.75 17.7 9.5 24 9.5z"/>
+  //         </svg>
+  //       </div>
 
-        <span
-          className={`status-pill ${
-            form.is_active ? "status-active" : "status-inactive"
-          }`}
-        >
-          {form.sync_status || "Registered"}
-        </span>
-      </div>
+  //       <span
+  //         className={`status-pill ${
+  //           form.is_active ? "status-active" : "status-inactive"
+  //         }`}
+  //       >
+  //         {form.sync_status || "Registered"}
+  //       </span>
+  //     </div>
 
-      <h3>{form.title}</h3>
+  //     <h3>{form.title}</h3>
 
-      <p>
-        {form.last_synced_at
-          ? `Last synced ${new Date(form.last_synced_at).toLocaleString()}`
-          : "Not synced yet"}
-      </p>
+  //     <p>
+  //       {form.last_synced_at
+  //         ? `Last synced ${new Date(form.last_synced_at).toLocaleString()}`
+  //         : "Not synced yet"}
+  //     </p>
 
-      <span className="open-form-link">Open workspace →</span>
-    </button>
-  );
+  //     <span className="open-form-link">Open workspace →</span>
+  //   </button>
+  // );
 
   return (
     <div className="app">
@@ -1570,6 +1570,41 @@ const openCSVCandidateDetails = async (candidateId: number) => {
 
               {!showFullHistory && resultsVisible && (
                 <section className="results-section">
+                  {viewingHistoricalSearch && (
+                    <section className="workspace-card ranking-card">
+                      <div className="card-icon">◷</div>
+
+                      <p className="eyebrow">SAVED SEARCH</p>
+
+                      <h2>{historicalJobTitle}</h2>
+
+                      <p>
+                        These are the original results saved when this
+                        search was run. The ranking will not be recalculated.
+                      </p>
+
+                      <div className="historical-job-description">
+                        <div className="historical-jd-preview">
+                          <strong>Original job description</strong>
+
+                          <p>
+                            {historicalJobDescription.length > 210
+                              ? historicalJobDescription.slice(0, 210).trimEnd() + "…"
+                              : historicalJobDescription}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="jd-preview-button"
+                          onClick={() => setShowHistoricalJdModal(true)}
+                        >
+                          Read full description
+                          <span aria-hidden="true">↗</span>
+                        </button>
+                      </div>
+                    </section>
+                  )}
                   <div className="section-heading">
                     <div>
                       <p className="eyebrow">
