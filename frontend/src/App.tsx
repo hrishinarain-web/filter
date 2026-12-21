@@ -1150,7 +1150,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
             {message && <div className="success-message">{message}</div>}
             {error && <div className="error">{error}</div>}
 
-            <section className="forms-section">
+            {/* <section className="forms-section"> */}
               {/* <div className="section-heading">
                 <div>
                   <h2>Your forms</h2>
@@ -1336,7 +1336,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                     )}
                   </div>
                 </div>
-            </section>
+            {/* </section> */}
           </>
                 ) : selectedCSVImport ? (
           <section className="workspace">
