@@ -1692,7 +1692,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
             )}
 
             
-            {selectedCSVCandidate && (
+            {/* {selectedCSVCandidate && (
               <section className="candidate-details">
                 <div className="candidate-details-heading">
                   <div>
@@ -1786,6 +1786,120 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                   </>
                 )}
               </section>
+            )} */}
+            {selectedCSVCandidate && (
+              <div
+                className="jd-modal-backdrop"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) {
+                    setSelectedCSVCandidate(null);
+                  }
+                }}
+              >
+                <section
+                  className="jd-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="csv-candidate-modal-title"
+                >
+                  <header className="jd-modal-header">
+                    <div>
+                      <p className="eyebrow">CANDIDATE DETAILS</p>
+
+                      <h2 id="csv-candidate-modal-title">
+                        {selectedCSVCandidate.candidate.name ||
+                          "Unnamed Candidate"}
+                      </h2>
+
+                      <p className="jd-modal-subtitle">
+                        Imported from {selectedCSVCandidate.filename}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="jd-modal-close"
+                      aria-label="Close candidate details"
+                      onClick={() => setSelectedCSVCandidate(null)}
+                    >
+                      ×
+                    </button>
+                  </header>
+
+                  <div className="jd-modal-content">
+                    <div className="candidate-info-grid">
+                      <div className="detail-card">
+                        <span>Email</span>
+                        <strong>
+                          {selectedCSVCandidate.candidate.email || "Not provided"}
+                        </strong>
+                      </div>
+
+                      <div className="detail-card">
+                        <span>Phone</span>
+                        <strong>
+                          {selectedCSVCandidate.candidate.phone || "Not provided"}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <h3 className="details-section-title">
+                      Original CSV response
+                    </h3>
+
+                    <div className="answers-list">
+                      {Object.entries(
+                        selectedCSVCandidate.response || {}
+                      ).map(([question, answer]) => (
+                        <div className="answer-card" key={question}>
+                          <h4>{question}</h4>
+
+                          <p>
+                            {answer === null ||
+                            answer === undefined ||
+                            answer === ""
+                              ? "No answer provided"
+                              : typeof answer === "string" &&
+                                /^https?:\/\//i.test(answer.trim()) ? (
+                                  <a
+                                    href={answer.trim()}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Open link
+                                  </a>
+                                )
+                              : Array.isArray(answer)
+                                ? answer.join(", ")
+                                : typeof answer === "object"
+                                  ? JSON.stringify(answer)
+                                  : String(answer)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {selectedCSVCandidate.resumes.length > 0 && (
+                      <>
+                        <h3 className="details-section-title">
+                          Uploaded resumes
+                        </h3>
+
+                        <div className="answers-list">
+                          {selectedCSVCandidate.resumes.map((resume) => (
+                            <div className="answer-card" key={resume.id}>
+                              <h4>{resume.file_name}</h4>
+                              <p>
+                                {resume.chunks_count} resume chunks processed
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </section>
+              </div>
             )}
 
 
