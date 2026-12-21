@@ -1151,7 +1151,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
             {error && <div className="error">{error}</div>}
 
             <section className="forms-section">
-              <div className="section-heading">
+              {/* <div className="section-heading">
                 <div>
                   <h2>Your forms</h2>
                   <p>Open a form to sync applications or rank candidates.</p>
@@ -1164,9 +1164,9 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                 >
                   {loading ? "Refreshing..." : "Refresh"}
                 </button>
-              </div>
+              </div> */}
 
-              {loading ? (
+              {/* {loading ? (
                 <div className="empty-state">Loading your forms...</div>
               ) : forms.length === 0 ? (
                 <div className="empty-state">
@@ -1226,7 +1226,7 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                     </section>
                   )}
                 </>
-              )}
+              )} */}
               <div className="csv-upload-section">
                   <div className="section-heading">
                     <div>
