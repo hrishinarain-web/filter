@@ -877,6 +877,9 @@ const rankCandidates = async (event: React.FormEvent) => {
       await fetchRecentSearches(selectedForm.form_id);
     } else if (selectedCSVImport) {
       await fetchRecentCSVSearches(selectedCSVImport.import_id);
+      if (response.data.job_id) {
+        await openHistoricalSearch(response.data.job_id);
+      }
     }
   } catch (err: any) {
     console.error("Candidate ranking failed:", err);
