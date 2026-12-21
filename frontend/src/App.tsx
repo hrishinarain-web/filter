@@ -1141,34 +1141,10 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                 <p className="eyebrow">WORKSPACE</p>
                 <h1>Your applications</h1>
                 <p>
-                  Manage your Google Forms and find the right candidates
-                  for your roles.
+                  Upload candidate applications through CSV and find
+                  the right candidates for your roles.
                 </p>
               </div>
-
-              <button
-                className="primary-button"
-                onClick={openGooglePicker}
-                disabled={pickerLoading}
-              >
-                {pickerLoading
-                  ? "Opening Google Picker..."
-                  : "+ Connect a form"}
-              </button>
-
-              <button
-                className="secondary-button"
-                onClick={connectGoogleAccount}
-                disabled={googleConnecting}
-              >
-                {googleConnecting
-                  ? "Connecting..."
-                  : reauthorizationRequired
-                    ? "Reconnect Google Account"
-                    : googleAccount.connected
-                      ? `Connected: ${googleAccount.email}`
-                      : "Connect Google Account"}
-              </button>
             </section>
 
             {message && <div className="success-message">{message}</div>}
