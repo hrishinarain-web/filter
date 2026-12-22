@@ -71,7 +71,7 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
           className="google-button"
           onClick={() => {
             window.location.href =
-              "http://localhost:8000/api/auth/google/";
+              "https://liberal-adjustments-loops-places.trycloudflare.com/api/auth/google/callback/";
           }}
         >
           <svg
