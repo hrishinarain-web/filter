@@ -330,6 +330,9 @@ function Dashboard({ currentUser }: { currentUser: CurrentUser | null }) {
 
       const formData = new FormData();
       formData.append("file", file);
+      // const { data: csrfData } = await api.get<{ csrfToken: string }>(
+      //   "/auth/csrf/"
+      // );
 
       const response = await api.post(
         "/integrations/csv/import/",
