@@ -71,7 +71,7 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
           className="google-button"
           onClick={() => {
             window.location.href =
-              `${import.meta.env.VITE_API_BASE_URL}/api/auth/google/callback/`;
+              `${import.meta.env.VITE_API_BASE_URL}/api/auth/google/`;
           }}
         >
           <svg
