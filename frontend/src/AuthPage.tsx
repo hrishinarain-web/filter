@@ -23,14 +23,14 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
 
     try {
       if (isRegister) {
-        await api.post("/auth/register/", {
+        await api.post(`${import.meta.env.VITE_API_BASE_URL}/auth/register/`, {
           username,
           email,
           password,
         });
       }
 
-      await api.post("/auth/login/", {
+      await api.post(`${import.meta.env.VITE_API_BASE_URL}/auth/login/`, {
         username,
         password,
       });
@@ -71,7 +71,7 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
           className="google-button"
           onClick={() => {
             window.location.href =
-              "https://liberal-adjustments-loops-places.trycloudflare.com/api/auth/google/callback/";
+              `${import.meta.env.VITE_API_BASE_URL}/api/auth/google/callback/`;
           }}
         >
           <svg
