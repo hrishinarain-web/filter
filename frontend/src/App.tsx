@@ -1243,6 +1243,21 @@ const openCSVCandidateDetails = async (candidateId: number) => {
                       </p>
                     </div>
                   </div>
+                  {/* Google Drive access instruction */}
+                  <div className="drive-access-notice">
+                    <span className="drive-access-icon">ⓘ</span>
+                    <div>
+                      <strong>Important: Google Drive permissions</strong>
+                      <p>
+                        Before uploading your CSV, make sure all Google Drive
+                        resume links are accessible to anyone with the link.
+                        Set the sharing permission to
+                        <strong> "Anyone with the link – Viewer"</strong>.
+                        Otherwise, JD may not be able to access and process
+                        the resumes.
+                      </p>
+                    </div>
+                  </div>
 
                   <div className="csv-upload-controls">
                     <input
