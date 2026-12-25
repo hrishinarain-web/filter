@@ -100,11 +100,11 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
           Continue with Google
         </button>
 
-        <div className="auth-divider">
+        {/* <div className="auth-divider">
           <span>or continue with email</span>
-        </div>
+        </div> */}
 
-        <form onSubmit={handleSubmit}>
+        {/* <form onSubmit={handleSubmit}>
           <label htmlFor="username">Username</label>
           <input
             id="username"
@@ -157,9 +157,9 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
                 ? "Create account"
                 : "Sign in"}
           </button>
-        </form>
+        </form> */}
 
-        <p className="auth-switch">
+        {/* <p className="auth-switch">
           {isRegister
             ? "Already have an account?"
             : "Don't have an account?"}{" "}
@@ -172,7 +172,7 @@ function AuthPage({ onAuthenticated }: AuthPageProps) {
           >
             {isRegister ? "Sign in" : "Create account"}
           </button>
-        </p>
+        </p> */}
       </div>
     </div>
   );
