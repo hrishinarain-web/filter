@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "JD Copilot",
+  "version": "0.1.0",
+  "description": "Autofill job applications using your JD profile.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "JD Copilot"
+  }
+}
