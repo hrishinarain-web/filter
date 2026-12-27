@@ -2,4 +2,4 @@ from django.apps import AppConfig
 
 
 class CopilotConfig(AppConfig):
-    name = 'copilot'
+    name = 'apps.copilot'

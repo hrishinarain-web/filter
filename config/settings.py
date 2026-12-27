@@ -97,6 +97,7 @@ INSTALLED_APPS = [
 
     "django.contrib.postgres",
     'apps.accounts.apps.AccountsConfig',
+    "apps.copilot.apps.CopilotConfig",
 ]
 
 
