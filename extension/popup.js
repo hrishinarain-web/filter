@@ -39,12 +39,41 @@ scanButton.addEventListener("click", async () => {
 
         const data = response.data;
 
-        status.textContent =
-            `Found ${data.totalFields} fields`;
+        status.textContent = "Webpage HTML extracted successfully";
 
-        renderResults(data.fields);
+        results.innerHTML = "";
 
-        console.log("JD Copilot extracted data:", data);
+        const details = document.createElement("div");
+        details.className = "field-item";
+
+        const title = document.createElement("strong");
+        title.textContent = data.title || "Untitled page";
+
+        const url = document.createElement("small");
+        url.textContent = data.url;
+
+        const htmlSize = document.createElement("small");
+        htmlSize.textContent =
+            `HTML size: ${(new Blob([data.html]).size / 1024).toFixed(2)} KB`;
+
+        const htmlPreview = document.createElement("pre");
+        htmlPreview.style.whiteSpace = "pre-wrap";
+        htmlPreview.style.wordBreak = "break-word";
+        htmlPreview.style.maxHeight = "400px";
+        htmlPreview.style.overflow = "auto";
+        htmlPreview.style.fontSize = "10px";
+        htmlPreview.textContent = data.html;
+
+        details.appendChild(title);
+        details.appendChild(url);
+        details.appendChild(htmlSize);
+        details.appendChild(htmlPreview);
+
+        results.appendChild(details);
+
+        console.log("JD Copilot extracted webpage:", data);
+
+        
 
     } catch (error) {
         console.error(error);
