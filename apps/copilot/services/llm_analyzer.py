@@ -1,6 +1,7 @@
 import json
 import os
 import requests
+from apps.copilot.services.tool_adapter import get_openrouter_tools
 
 
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -163,3 +164,78 @@ Complete webpage HTML:
         raise LLMAnalyzerError(
             "The model returned an invalid response."
         ) from exc
+
+
+
+
+def analyze_page_with_tools(page_data, conversation_history=None):
+    """
+    Ask the LLM to analyze the page and decide whether
+    one of the available browser tools should be called.
+    """
+
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    model = os.getenv("OPENROUTER_MODEL", "openrouter/free")
+
+    if not api_key:
+        raise ValueError("OPENROUTER_API_KEY is not configured.")
+
+    tools = get_openrouter_tools()
+
+    messages = [
+        {
+            "role": "system",
+            "content": """
+You are JD Copilot, an intelligent job application assistant.
+
+You receive the HTML of a job application webpage.
+
+Your responsibilities:
+1. Understand the page and its form fields.
+2. Identify which fields can be completed using the available information.
+3. Decide which browser tool should be called to interact with the page.
+4. Use the exact element_id provided by the page analysis or element registry.
+5. Never invent element IDs.
+6. Never submit a job application or perform irreversible actions.
+7. If you do not have enough information, ask the user instead of guessing.
+
+Use browser tools whenever an actual page interaction is required.
+"""
+        },
+        {
+            "role": "user",
+            "content": json.dumps(page_data)
+        }
+    ]
+
+    if conversation_history:
+        messages.extend(conversation_history)
+
+    payload = {
+        "model": model,
+        "messages": messages,
+        "tools": tools,
+        "tool_choice": "auto",
+        "temperature": 0.1,
+    }
+
+    response = requests.post(
+        OPENROUTER_API_URL,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json=payload,
+        timeout=180,
+    )
+
+    response.raise_for_status()
+
+    result = response.json()
+    message = result["choices"][0]["message"]
+
+    return {
+        "content": message.get("content"),
+        "tool_calls": message.get("tool_calls", []),
+        "finish_reason": result["choices"][0].get("finish_reason"),
+    }
