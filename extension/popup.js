@@ -138,7 +138,10 @@ scanButton.addEventListener("click", async () => {
         // Inject the extraction engine.
         await chrome.scripting.executeScript({
             target: { tabId: tab.id },
-            files: ["content.js"]
+            files: [
+                "scanner/elementRegistry.js",
+                "content.js"
+            ]
         });
 
         // Extract the complete webpage HTML.

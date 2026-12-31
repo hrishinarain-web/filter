@@ -14,5 +14,17 @@
   "action": {
     "default_popup": "popup.html",
     "default_title": "JD Copilot"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "scanner/elementRegistry.js",
+        "scanner/mutationTracker.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+
 }
