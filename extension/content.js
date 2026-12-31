@@ -2,7 +2,7 @@
 (() => {
     if (globalThis.__JD_COPILOT_LOADED__) return;
     globalThis.__JD_COPILOT_LOADED__ = true;
-    globalThis.JD_MUTATION_TRACKER.start();
+    //globalThis.JD_MUTATION_TRACKER.start();
     setTimeout(() => {
         console.log(
             "[JD Debug] Mutation events:",
