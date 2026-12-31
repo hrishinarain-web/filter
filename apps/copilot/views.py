@@ -7,7 +7,8 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .services.llm_analyzer import analyze_page, LLMAnalyzerError
+# from .services.llm_analyzer import analyze_page, LLMAnalyzerError
+from .services.llm_analyzer import analyze_page_with_tools, LLMAnalyzerError
 
 
 
@@ -38,22 +39,22 @@ def analyze_page_view(request):
 
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse(
-            {"error": "Invalid JSON request body."},
+            {"success": False, "error": "Invalid JSON request body."},
             status=400,
         )
 
     if not isinstance(page_data, dict):
         return JsonResponse(
-            {"error": "Request body must be a JSON object."},
+            {"success": False, "error": "Request body must be a JSON object."},
             status=400,
         )
 
     try:
-        analysis = analyze_page(page_data)
+        result = analyze_page_with_tools(page_data)
 
         return JsonResponse({
             "success": True,
-            "data": analysis,
+            "data": result,
         })
 
     except LLMAnalyzerError as exc:
@@ -69,11 +70,10 @@ def analyze_page_view(request):
         return JsonResponse(
             {
                 "success": False,
-                "error": "An unexpected error occurred during page analysis.",
+                "error": "An unexpected error occurred during JD Copilot analysis.",
             },
             status=500,
         )
-
 
 
 @api_view(["GET", "PUT", "PATCH"])
