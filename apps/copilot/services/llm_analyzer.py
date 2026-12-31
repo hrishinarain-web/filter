@@ -2,7 +2,7 @@ import json
 import os
 import requests
 from apps.copilot.services.tool_adapter import get_openrouter_tools
-
+from apps.copilot.mock_data.mock_profile import get_mock_profile
 
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -189,6 +189,12 @@ def analyze_page_with_tools(page_data, conversation_history=None):
         raise LLMAnalyzerError("No HTML was provided.")
 
     tools = get_openrouter_tools()
+    profile = get_mock_profile()
+
+    agent_input = {
+        "page_data": page_data,
+        "profile": profile,
+    }
 
     messages = [
         {
@@ -220,7 +226,7 @@ Use browser tools whenever an actual page interaction is required.
         },
         {
             "role": "user",
-            "content": json.dumps(page_data),
+            "content": json.dumps(agent_input),
         },
     ]
 
