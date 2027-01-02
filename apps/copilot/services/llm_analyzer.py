@@ -65,6 +65,39 @@ IMPORTANT RULES:
    text, labels, and surrounding elements. Do not simply mark them unlabelled.
 10. Do not omit elements just because they are not interactive.
 11. Return JSON only. Do not wrap it in Markdown fences or add explanations.
+
+
+
+TOOL EXECUTION RULES:
+
+1. If the user profile contains a value that matches a form field,
+   you MUST use the appropriate browser tool to fill that field.
+
+2. Do not merely describe an action you can perform.
+   Actually invoke the appropriate tool.
+
+3. For example, if the profile contains:
+   first_name = "Hrishi"
+   last_name = "Raj"
+
+   And the page contains:
+   jd_el_000099 = First Name
+   jd_el_000108 = Last Name
+
+   You MUST generate these tool calls:
+
+   fill_text(element_id="jd_el_000099", value="Hrishi")
+   fill_text(element_id="jd_el_000108", value="Raj")
+
+4. Never ask the user to provide information that already exists
+   in their profile.
+
+5. If information is unavailable, ask the user instead of guessing.
+
+6. After executing a tool, inspect its execution result before
+   deciding the next action.
+
+7. Never submit the application.
 """
 
 
@@ -261,6 +294,11 @@ Use browser tools whenever an actual page interaction is required.
             "content": message.get("content"),
             "tool_calls": message.get("tool_calls", []),
             "finish_reason": result["choices"][0].get("finish_reason"),
+
+
+            # Preserve the complete assistant message.
+            # Required for the next LLM call when tools were invoked.
+            "assistant_message": message,
         }
 
     except requests.exceptions.Timeout as exc:

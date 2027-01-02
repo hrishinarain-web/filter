@@ -55,7 +55,7 @@ scanButton.addEventListener("click", async () => {
             }
         );
 
-        const analysisResult = await apiResponse.json();
+        let analysisResult = await apiResponse.json();
 
 
         if (!apiResponse.ok || !analysisResult.success) {
@@ -66,39 +66,159 @@ scanButton.addEventListener("click", async () => {
         }
 
 
-        const toolCalls = analysisResult.data.tool_calls || [];
+        // const toolCalls = analysisResult.data.tool_calls || [];
+        // const executionResults = [];
+
+        // for (const toolCall of toolCalls) {
+        //     try {
+        //         const args = JSON.parse(toolCall.function.arguments);
+
+        //         const result = await chrome.tabs.sendMessage(
+        //             tab.id,
+        //             {
+        //                 type: "JD_EXECUTE_TOOL",
+        //                 tool_call_id: toolCall.id,
+        //                 tool_name: toolCall.function.name,
+        //                 arguments: args
+        //             }
+        //         );
+
+        //         executionResults.push(result);
+
+        //     } catch (error) {
+        //         executionResults.push({
+        //             success: false,
+        //             tool_call_id: toolCall.id,
+        //             error: error.message
+        //         });
+        //     }
+        // }
+
+        // Maintain the conversation between LLM calls.
+        const conversationHistory = [];
+
         const executionResults = [];
 
-        for (const toolCall of toolCalls) {
-            try {
-                const args = JSON.parse(toolCall.function.arguments);
+        const MAX_TOOL_ROUNDS = 5;
 
-                const result = await chrome.tabs.sendMessage(
-                    tab.id,
-                    {
-                        type: "JD_EXECUTE_TOOL",
-                        tool_call_id: toolCall.id,
-                        tool_name: toolCall.function.name,
-                        arguments: args
-                    }
+        let toolRounds = 0;
+
+        let toolCalls = analysisResult.data.tool_calls || [];
+
+        // Continue while the LLM requests browser tools.
+        while (
+            toolCalls.length > 0 &&
+            toolRounds < MAX_TOOL_ROUNDS
+        ) {
+            console.log(
+                `JD Copilot: Executing tool round ${toolRounds + 1}`
+            );
+
+            // Preserve the exact assistant message containing tool calls.
+            const assistantMessage =
+                analysisResult.data.assistant_message;
+
+            if (!assistantMessage) {
+                throw new Error(
+                    "LLM response is missing assistant_message."
                 );
+            }
 
-                executionResults.push(result);
+            conversationHistory.push(assistantMessage);
 
-            } catch (error) {
-                executionResults.push({
-                    success: false,
+            // Execute each requested browser tool.
+            for (const toolCall of toolCalls) {
+                let toolResult;
+
+                try {
+                    const args = JSON.parse(
+                        toolCall.function.arguments
+                    );
+
+                    toolResult = await chrome.tabs.sendMessage(
+                        tab.id,
+                        {
+                            type: "JD_EXECUTE_TOOL",
+                            tool_call_id: toolCall.id,
+                            tool_name: toolCall.function.name,
+                            arguments: args
+                        }
+                    );
+
+                } catch (error) {
+                    toolResult = {
+                        success: false,
+                        tool_call_id: toolCall.id,
+                        error: error.message
+                    };
+                }
+
+                executionResults.push(toolResult);
+
+                // Send the actual execution result to the LLM.
+                conversationHistory.push({
+                    role: "tool",
                     tool_call_id: toolCall.id,
-                    error: error.message
+                    content: JSON.stringify(toolResult)
                 });
             }
+
+            toolRounds++;
+
+            // Ask the LLM what should happen next.
+            status.textContent =
+                "Reviewing execution results...";
+
+            const nextResponse = await fetch(
+                `${BACKEND_URL}/api/copilot/analyze-page/`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        ...pageData,
+                        conversation_history: conversationHistory
+                    })
+                }
+            );
+
+            const nextResult = await nextResponse.json();
+
+            if (!nextResponse.ok || !nextResult.success) {
+                throw new Error(
+                    nextResult.error ||
+                    "LLM follow-up analysis failed."
+                );
+            }
+
+            // Replace the previous LLM response.
+            analysisResult = nextResult;
+
+            // Check whether the LLM wants more tools.
+            toolCalls = analysisResult.data.tool_calls || [];
         }
+
+        console.log(
+            "JD Copilot final analysis:",
+            analysisResult.data
+        );
+
+        console.log(
+            "JD Copilot execution results:",
+            executionResults
+        );
 
         console.log("JD Copilot execution results:", executionResults);
 
 
+        // status.textContent =
+        //     "Page analysis completed successfully!";
+
         status.textContent =
-            "Page analysis completed successfully!";
+            toolCalls.length > 0
+                ? "Stopped: maximum tool rounds reached."
+                : "JD Copilot finished its analysis.";
 
         const heading = document.createElement("h3");
         heading.textContent = "LLM Analysis";

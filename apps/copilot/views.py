@@ -50,7 +50,25 @@ def analyze_page_view(request):
         )
 
     try:
-        result = analyze_page_with_tools(page_data)
+        # result = analyze_page_with_tools(page_data)
+
+        conversation_history = page_data.get(
+            "conversation_history", []
+        )
+
+        if not isinstance(conversation_history, list):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "conversation_history must be a list.",
+                },
+                status=400,
+            )
+
+        result = analyze_page_with_tools(
+            page_data,
+            conversation_history=conversation_history,
+        )
 
         return JsonResponse({
             "success": True,
