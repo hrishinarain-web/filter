@@ -57,12 +57,45 @@ scanButton.addEventListener("click", async () => {
 
         const analysisResult = await apiResponse.json();
 
+
         if (!apiResponse.ok || !analysisResult.success) {
             throw new Error(
                 analysisResult.error ||
                 "Page analysis failed."
             );
         }
+
+
+        const toolCalls = analysisResult.data.tool_calls || [];
+        const executionResults = [];
+
+        for (const toolCall of toolCalls) {
+            try {
+                const args = JSON.parse(toolCall.function.arguments);
+
+                const result = await chrome.tabs.sendMessage(
+                    tab.id,
+                    {
+                        type: "JD_EXECUTE_TOOL",
+                        tool_call_id: toolCall.id,
+                        tool_name: toolCall.function.name,
+                        arguments: args
+                    }
+                );
+
+                executionResults.push(result);
+
+            } catch (error) {
+                executionResults.push({
+                    success: false,
+                    tool_call_id: toolCall.id,
+                    error: error.message
+                });
+            }
+        }
+
+        console.log("JD Copilot execution results:", executionResults);
+
 
         status.textContent =
             "Page analysis completed successfully!";
@@ -83,7 +116,10 @@ scanButton.addEventListener("click", async () => {
         output.style.fontSize = "11px";
 
         output.textContent = JSON.stringify(
-            analysisResult.data,
+            {
+                analysis: analysisResult.data,
+                execution_results: executionResults
+            },
             null,
             4
         );
