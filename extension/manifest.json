@@ -28,6 +28,8 @@
       "js": [
         "scanner/elementRegistry.js",
         "scanner/mutationTracker.js",
+        "executors/fillText.js",
+        "executors/selectOption.js",
         "content.js"
       ],
       "run_at": "document_idle"
