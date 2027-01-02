@@ -94,6 +94,113 @@ scanButton.addEventListener("click", async () => {
         //     }
         // }
 
+        // // Maintain the conversation between LLM calls.
+        // const conversationHistory = [];
+
+        // const executionResults = [];
+
+        // const MAX_TOOL_ROUNDS = 5;
+
+        // let toolRounds = 0;
+
+        // let toolCalls = analysisResult.data.tool_calls || [];
+
+        // // Continue while the LLM requests browser tools.
+        // while (
+        //     toolCalls.length > 0 &&
+        //     toolRounds < MAX_TOOL_ROUNDS
+        // ) {
+        //     console.log(
+        //         `JD Copilot: Executing tool round ${toolRounds + 1}`
+        //     );
+
+        //     // Preserve the exact assistant message containing tool calls.
+        //     const assistantMessage =
+        //         analysisResult.data.assistant_message;
+
+        //     if (!assistantMessage) {
+        //         throw new Error(
+        //             "LLM response is missing assistant_message."
+        //         );
+        //     }
+
+        //     conversationHistory.push(assistantMessage);
+
+        //     // Execute each requested browser tool.
+        //     for (const toolCall of toolCalls) {
+        //         let toolResult;
+
+        //         try {
+        //             const args = JSON.parse(
+        //                 toolCall.function.arguments
+        //             );
+
+        //             toolResult = await chrome.tabs.sendMessage(
+        //                 tab.id,
+        //                 {
+        //                     type: "JD_EXECUTE_TOOL",
+        //                     tool_call_id: toolCall.id,
+        //                     tool_name: toolCall.function.name,
+        //                     arguments: args
+        //                 }
+        //             );
+
+        //         } catch (error) {
+        //             toolResult = {
+        //                 success: false,
+        //                 tool_call_id: toolCall.id,
+        //                 error: error.message
+        //             };
+        //         }
+
+        //         executionResults.push(toolResult);
+
+        //         // Send the actual execution result to the LLM.
+        //         conversationHistory.push({
+        //             role: "tool",
+        //             tool_call_id: toolCall.id,
+        //             content: JSON.stringify(toolResult)
+        //         });
+        //     }
+
+        //     toolRounds++;
+
+        //     // Ask the LLM what should happen next.
+        //     status.textContent =
+        //         "Reviewing execution results...";
+
+        //     const nextResponse = await fetch(
+        //         `${BACKEND_URL}/api/copilot/analyze-page/`,
+        //         {
+        //             method: "POST",
+        //             headers: {
+        //                 "Content-Type": "application/json"
+        //             },
+        //             body: JSON.stringify({
+        //                 ...pageData,
+        //                 conversation_history: conversationHistory
+        //             })
+        //         }
+        //     );
+
+        //     const nextResult = await nextResponse.json();
+
+        //     if (!nextResponse.ok || !nextResult.success) {
+        //         throw new Error(
+        //             nextResult.error ||
+        //             "LLM follow-up analysis failed."
+        //         );
+        //     }
+
+        //     // Replace the previous LLM response.
+        //     analysisResult = nextResult;
+
+        //     // Check whether the LLM wants more tools.
+        //     toolCalls = analysisResult.data.tool_calls || [];
+        // }
+
+
+
         // Maintain the conversation between LLM calls.
         const conversationHistory = [];
 
@@ -114,7 +221,16 @@ scanButton.addEventListener("click", async () => {
                 `JD Copilot: Executing tool round ${toolRounds + 1}`
             );
 
-            // Preserve the exact assistant message containing tool calls.
+            // Execute only the first tool call.
+            const toolCall = toolCalls[0];
+
+            console.log(
+                "JD Copilot: Selected tool:",
+                toolCall.function.name
+            );
+
+            // Preserve the assistant message, but include only
+            // the tool call that we are actually executing.
             const assistantMessage =
                 analysisResult.data.assistant_message;
 
@@ -124,44 +240,50 @@ scanButton.addEventListener("click", async () => {
                 );
             }
 
-            conversationHistory.push(assistantMessage);
+            conversationHistory.push({
+                ...assistantMessage,
+                tool_calls: [toolCall]
+            });
 
-            // Execute each requested browser tool.
-            for (const toolCall of toolCalls) {
-                let toolResult;
+            let toolResult;
 
-                try {
-                    const args = JSON.parse(
-                        toolCall.function.arguments
-                    );
+            try {
+                const args = JSON.parse(
+                    toolCall.function.arguments
+                );
 
-                    toolResult = await chrome.tabs.sendMessage(
-                        tab.id,
-                        {
-                            type: "JD_EXECUTE_TOOL",
-                            tool_call_id: toolCall.id,
-                            tool_name: toolCall.function.name,
-                            arguments: args
-                        }
-                    );
-
-                } catch (error) {
-                    toolResult = {
-                        success: false,
+                toolResult = await chrome.tabs.sendMessage(
+                    tab.id,
+                    {
+                        type: "JD_EXECUTE_TOOL",
                         tool_call_id: toolCall.id,
-                        error: error.message
-                    };
-                }
+                        tool_name: toolCall.function.name,
+                        arguments: args
+                    }
+                );
 
-                executionResults.push(toolResult);
-
-                // Send the actual execution result to the LLM.
-                conversationHistory.push({
-                    role: "tool",
+            } catch (error) {
+                toolResult = {
+                    success: false,
                     tool_call_id: toolCall.id,
-                    content: JSON.stringify(toolResult)
-                });
+                    error: error.message
+                };
             }
+
+            // Store the execution result.
+            executionResults.push(toolResult);
+
+            console.log(
+                "JD Copilot: Tool execution result:",
+                toolResult
+            );
+
+            // Send the actual execution result to the LLM.
+            conversationHistory.push({
+                role: "tool",
+                tool_call_id: toolCall.id,
+                content: JSON.stringify(toolResult)
+            });
 
             toolRounds++;
 
@@ -195,9 +317,20 @@ scanButton.addEventListener("click", async () => {
             // Replace the previous LLM response.
             analysisResult = nextResult;
 
-            // Check whether the LLM wants more tools.
+            // Get the next tool calls, if any.
             toolCalls = analysisResult.data.tool_calls || [];
         }
+
+        // Log if the maximum number of rounds was reached.
+        if (
+            toolCalls.length > 0 &&
+            toolRounds >= MAX_TOOL_ROUNDS
+        ) {
+            console.warn(
+                "JD Copilot: Maximum tool execution rounds reached."
+            );
+        }
+
 
         console.log(
             "JD Copilot final analysis:",
